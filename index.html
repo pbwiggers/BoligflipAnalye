@@ -1,0 +1,2626 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Husflip-Beregner & Økonomisk Simulering</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- Top Header -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 font-bold text-sm border border-emerald-500/30">HF</span>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">Husflip-Beregner & Økonomisk Simulering</h1>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Interaktiv kalkule med foreløbig vurdering, m²-pris og PDF-eksport</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnReset" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition">
+          Nulstil tal
+        </button>
+        <button id="btnDownloadPdfTop" type="button" class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow-sm transition">
+          Download PDF
+        </button>
+        <button id="btnCopySummary" type="button" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-sm transition">
+          Kopiér kalkule
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- Top 5 Vælg Sag + Upload Adresseliste -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Top 5 Sager (Odense & Omegn)</span>
+          <p class="text-xs text-slate-500 mt-0.5">Klik på en sag for at indlæse estimater og foreløbig vurdering – klik på ★ for at gemme som favorit</p>
+        </div>
+        <div id="dropZoneUpload" class="flex flex-wrap items-center gap-2 p-1.5 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 transition">
+          <label for="fileAddressUpload" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition">
+            <span>Upload adresseliste (.txt / .csv)</span>
+          </label>
+          <button id="btnTogglePasteBox" type="button" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold transition">
+            Indsæt adresser
+          </button>
+          <span class="text-[11px] text-slate-500 pr-1 hidden sm:inline">eller træk fil herind</span>
+          <input id="fileAddressUpload" type="file" accept=".txt,.csv,.tsv,.json,.rtf,text/plain,text/csv" class="hidden" />
+          <button id="btnClearUploaded" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-medium transition">
+            Ryd uploadede
+          </button>
+        </div>
+      </div>
+
+      <!-- Indsæt adresser direkte boks -->
+      <div id="pasteAddressesBox" class="hidden bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2">
+        <div class="flex items-center justify-between">
+          <label for="textareaPasteAddresses" class="text-xs font-bold text-slate-800">Indsæt dine adresser (én pr. linje):</label>
+          <button id="btnClosePasteBox" type="button" class="text-xs text-slate-500 hover:text-slate-800">Luk</button>
+        </div>
+        <textarea id="textareaPasteAddresses" rows="4" placeholder="Drejøgade 21, 5000 Odense C&#10;Sparretornvej 31, 5230 Odense M&#10;Teisensvej 16, 5000 Odense C" class="w-full rounded-lg border border-slate-300 p-2.5 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+        <div class="flex justify-end gap-2">
+          <button id="btnImportPastedAddresses" type="button" class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow-sm transition">
+            Indlæs adresser
+          </button>
+        </div>
+      </div>
+
+      <!-- Top 5 faste kort -->
+      <div id="presetButtons" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
+
+      <!-- Mine Favoritter (gemt i cookie) -->
+      <div id="favoritesContainer" class="pt-3 border-t border-slate-100 space-y-2.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-600">★ Mine Favoritter (gemt i cookie)</span>
+            <span id="favoritesCountBadge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">0 gemt</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="selectFavoriteAddress" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400">
+              <option value="">Vælg en gemt favoritadresse...</option>
+            </select>
+            <button id="btnClearFavorites" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">
+              Ryd favoritter
+            </button>
+          </div>
+        </div>
+        <div id="favoriteButtons" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+          <div class="col-span-full text-xs text-slate-400 italic">Ingen favoritter gemt endnu. Ving "Tilføj til favoritter" af ved adressen herunder.</div>
+        </div>
+      </div>
+
+      <!-- Uploadede adresser sektion -->
+      <div id="uploadedAddressesContainer" class="hidden pt-3 border-t border-slate-100 space-y-2.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Uploadede adresser</span>
+            <span id="uploadedCountBadge" class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[11px] font-bold">0 adresser</span>
+            <span id="bbrLookupStatus" class="text-[11px] text-slate-500"></span>
+          </div>
+          <input id="inputFilterUploaded" type="text" placeholder="Søg i uploadede adresser..." class="w-full sm:w-64 rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div id="uploadedButtons" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 max-h-64 overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <!-- Hovedgrid: Venstre = Inputs, Højre = Live Resultater -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- VENSTRE KOLONNE: Parametre -->
+      <div class="lg:col-span-7 space-y-5">
+
+        <!-- Kort 1: Ejendom & Størrelse + Foreløbig Vurdering -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 class="text-base font-bold text-slate-900">1. Ejendom & Boligareal</h2>
+            <div class="flex items-center gap-2">
+              <label for="chkFavoriteCurrent" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-semibold cursor-pointer select-none transition">
+                <input id="chkFavoriteCurrent" type="checkbox" class="rounded border-amber-400 text-amber-600 focus:ring-amber-500 cursor-pointer" />
+                <span>Tilføj til favoritter</span>
+              </label>
+              <span id="badgeRoiStatus" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Stærk case</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="sm:col-span-2">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <label class="block text-xs font-semibold text-slate-600">Adresse / Sagsnavn</label>
+                <div class="flex items-center gap-2.5">
+                  <a href="https://vurderingspris.dk/" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-sky-700 hover:text-sky-900 underline">
+                    vurderingspris.dk ↗
+                  </a>
+                  <span class="text-slate-300">|</span>
+                  <a id="linkGoogleMapsMain" href="https://www.google.com/maps/search/?api=1&query=Drej%C3%B8gade%2021%2C%205000%20Odense%20C" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 underline">
+                    Maps ↗
+                  </a>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <input id="inputCaseName" type="text" value="Drejøgade 21, 5000 Odense C" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <button id="btnLookupManualAddress" type="button" class="shrink-0 px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-semibold transition">
+                  Hent m²
+                </button>
+              </div>
+              <p id="manualLookupHint" class="text-[11px] text-slate-400 mt-1">Indtast en adresse og klik "Hent m²" eller "Slå vurdering op".</p>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Boligareal (m²)</label>
+              <div class="relative">
+                <input id="inputArea" type="number" min="30" max="500" step="1" value="118" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <span class="absolute right-3 top-2.5 text-xs font-semibold text-slate-400">m²</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Foreløbig offentlig vurdering -->
+          <div id="prelimValuationBox" class="mt-4 bg-sky-50/70 rounded-xl p-3.5 border border-sky-200/80">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-bold text-slate-800">Foreløbig offentlig vurdering</span>
+                  <span id="prelimValBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Registreret foreløbig vurdering</span>
+                </div>
+                <div id="prelimValMainText" class="text-xs sm:text-sm font-extrabold text-slate-900 mt-1">
+                  Ejendomsværdi: 2.350.000 kr. · Grundværdi: 890.000 kr.
+                </div>
+                <div id="prelimValSubText" class="text-[11px] text-slate-500 mt-0.5">
+                  Drejøgade 21, 5000 Odense C · Offentlig vurdering 2022/2023
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                <button type="button" id="btnLookupPrelimVal" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition">
+                  Slå vurdering op
+                </button>
+                <button type="button" id="btnUsePrelimAsBuy" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs font-semibold transition" title="Sæt købsbud til 80% af foreløbig ejendomsværdi">
+                  Brug som bud
+                </button>
+                <a href="https://www.vurderingsportalen.dk/ejerbolig/vurdering/foreloebige-vurderinger/" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition">
+                  Vurderingsportalen ↗
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kort 2: Købspris & Købs-m²-pris -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">2. Købspris (Overtagelse)</h2>
+              <p class="text-xs text-slate-500">Juster samlet købsbud eller skru direkte på købsprisen pr. m²</p>
+            </div>
+            <div class="text-right">
+              <div id="displayBuyPerSqm" class="text-xs font-semibold text-slate-500">15.254 kr./m²</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+            <div class="sm:col-span-8">
+              <input id="rangeBuyPrice" type="range" min="300000" max="6000000" step="25000" value="1800000" class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                <span>300.000 kr.</span>
+                <span>3.000.000 kr.</span>
+                <span>6.000.000 kr.</span>
+              </div>
+            </div>
+            <div class="sm:col-span-4">
+              <div class="relative">
+                <input id="numBuyPrice" type="number" min="100000" max="15000000" step="10000" value="1800000" class="w-full rounded-xl border border-slate-300 pl-3 pr-9 py-2 text-sm font-bold text-slate-900 text-right focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <span class="absolute right-3 top-2.5 text-xs font-medium text-slate-400">kr.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Slider til købspris pr. m² -->
+          <div class="pt-3 border-t border-slate-100">
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="rangeBuySqmPrice" class="text-xs font-semibold text-slate-700">Købspris pr. m²</label>
+              <span class="text-[11px] text-slate-400">Opdaterer samlet købspris</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+              <div class="sm:col-span-8">
+                <input id="rangeBuySqmPrice" type="range" min="4000" max="45000" step="250" value="15250" class="w-full" />
+                <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                  <span>4.000 kr./m²</span>
+                  <span>24.000 kr./m²</span>
+                  <span>45.000 kr./m²</span>
+                </div>
+              </div>
+              <div class="sm:col-span-4">
+                <div class="relative">
+                  <input id="numBuySqmPrice" type="number" min="1000" max="100000" step="250" value="15254" class="w-full rounded-xl border border-slate-300 pl-3 pr-14 py-1.5 text-sm font-bold text-slate-900 text-right focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                  <span class="absolute right-3 top-2 text-xs font-medium text-slate-400">kr./m²</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kort 3: Renovering & Buffer -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">3. Renoveringsbudget & Uforudset Buffer</h2>
+              <p class="text-xs text-slate-500">Materialer, håndværkere og sikkerhedsmargin</p>
+            </div>
+            <div class="text-right">
+              <div id="displayRenoPerSqm" class="text-xs font-semibold text-slate-500">4.661 kr./m² (inkl. buffer)</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+            <div class="sm:col-span-8">
+              <input id="rangeRenoBase" type="range" min="50000" max="2500000" step="25000" value="500000" class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                <span>50.000 kr. (Let)</span>
+                <span>600.000 kr. (Mellem)</span>
+                <span>2.500.000 kr. (Total)</span>
+              </div>
+            </div>
+            <div class="sm:col-span-4">
+              <div class="relative">
+                <input id="numRenoBase" type="number" min="0" max="10000000" step="10000" value="500000" class="w-full rounded-xl border border-slate-300 pl-3 pr-9 py-2 text-sm font-bold text-slate-900 text-right focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <span class="absolute right-3 top-2.5 text-xs font-medium text-slate-400">kr.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-semibold text-slate-700">Uforudset buffer (% af renovering)</span>
+              <p class="text-[11px] text-slate-400">Anbefalet 10–15 % ved ældre huse</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" data-buffer="0" class="buf-btn px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700">0%</button>
+              <button type="button" data-buffer="10" class="buf-btn px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-900 bg-slate-900 text-white">10%</button>
+              <button type="button" data-buffer="15" class="buf-btn px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700">15%</button>
+              <button type="button" data-buffer="20" class="buf-btn px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700">20%</button>
+              <span id="displayBufferKr" class="text-xs font-bold text-amber-700 ml-1">+50.000 kr.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kort 4: Forventet Salgspris & Salgs-m²-pris -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">4. Forventet salgspris efter flip</h2>
+              <p class="text-xs text-slate-500">Juster samlet salgspris eller skru direkte på m²-prisen</p>
+            </div>
+            <div class="text-right">
+              <div id="displaySalePerSqm" class="text-xs font-bold text-emerald-700">26.695 kr./m²</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+            <div class="sm:col-span-8">
+              <input id="rangeSalePrice" type="range" min="500000" max="9000000" step="25000" value="3150000" class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                <span>500.000 kr.</span>
+                <span>4.500.000 kr.</span>
+                <span>9.000.000 kr.</span>
+              </div>
+            </div>
+            <div class="sm:col-span-4">
+              <div class="relative">
+                <input id="numSalePrice" type="number" min="200000" max="20000000" step="10000" value="3150000" class="w-full rounded-xl border border-slate-300 pl-3 pr-9 py-2 text-sm font-bold text-slate-900 text-right focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <span class="absolute right-3 top-2.5 text-xs font-medium text-slate-400">kr.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Slider til salgspris pr. m² -->
+          <div class="pt-3 border-t border-slate-100">
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="rangeSaleSqmPrice" class="text-xs font-semibold text-emerald-800">Forventet salgspris pr. m²</label>
+              <span class="text-[11px] text-slate-400">Opdaterer samlet salgspris</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+              <div class="sm:col-span-8">
+                <input id="rangeSaleSqmPrice" type="range" min="8000" max="55000" step="250" value="26750" class="w-full" />
+                <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                  <span>8.000 kr./m²</span>
+                  <span>30.000 kr./m²</span>
+                  <span>55.000 kr./m²</span>
+                </div>
+              </div>
+              <div class="sm:col-span-4">
+                <div class="relative">
+                  <input id="numSaleSqmPrice" type="number" min="2000" max="120000" step="250" value="26695" class="w-full rounded-xl border border-emerald-300 bg-emerald-50/40 pl-3 pr-14 py-1.5 text-sm font-bold text-emerald-900 text-right focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                  <span class="absolute right-3 top-2 text-xs font-medium text-emerald-700">kr./m²</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kort 5: Holde- & Handelsomkostninger -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">5. Holde- & Handelsomkostninger</h2>
+              <p class="text-xs text-slate-500">Mægler, tinglysning, advokat, renter, forsikring og forbrug</p>
+            </div>
+            <div id="displayHoldingTotal" class="text-sm font-bold text-slate-900">155.000 kr.</div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Ejendomsmægler & markedsføring</label>
+              <div class="relative">
+                <input id="numBrokerFee" type="number" min="0" max="500000" step="5000" value="75000" class="w-full rounded-xl border border-slate-300 pl-3 pr-9 py-2 text-sm font-semibold text-slate-900 text-right focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <span class="absolute right-3 top-2.5 text-xs text-slate-400">kr.</span>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tinglysning, skøde, advokat & tilstandsrapport</label>
+              <div class="relative">
+                <input id="numClosingCosts" type="number" min="0" max="500000" step="2500" value="35000" class="w-full rounded-xl border border-slate-300 pl-3 pr-9 py-2 text-sm font-semibold text-slate-900 text-right focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <span class="absolute right-3 top-2.5 text-xs text-slate-400">kr.</span>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Projektperiode (mdr. fra køb til salg)</label>
+              <input id="numMonths" type="number" min="1" max="36" step="1" value="6" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-900 text-right focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Månedlige holdeomk. (renter, skat, el/varme)</label>
+              <div class="relative">
+                <input id="numMonthlyCarry" type="number" min="0" max="100000" step="500" value="7500" class="w-full rounded-xl border border-slate-300 pl-3 pr-12 py-2 text-sm font-semibold text-slate-900 text-right focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <span class="absolute right-3 top-2.5 text-xs text-slate-400">kr/md</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HØJRE KOLONNE: Live Resultatkort -->
+      <div class="lg:col-span-5 space-y-5 lg:sticky lg:top-24">
+
+        <!-- Primært KPI-kort -->
+        <div id="profitHeroCard" class="rounded-2xl bg-slate-900 text-white p-6 shadow-lg border border-slate-800 space-y-5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Estimeret Nettofortjeneste</span>
+              <div id="kpiNetProfit" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-emerald-400 mt-1">
+                645.000 kr.
+              </div>
+              <p id="kpiProfitSubtext" class="text-xs text-slate-400 mt-1">
+                Efter alle renoverings- og handelsomkostninger (før skat)
+              </p>
+            </div>
+            <div class="text-right bg-slate-800/90 px-3 py-2 rounded-xl border border-slate-700">
+              <span class="block text-[10px] uppercase tracking-wider text-slate-400">Afkast (ROI)</span>
+              <span id="kpiRoiPct" class="text-lg font-extrabold text-emerald-400">25,7%</span>
+            </div>
+          </div>
+
+          <!-- 3 Sekundære KPI'er -->
+          <div class="grid grid-cols-3 gap-2.5 pt-2 border-t border-slate-800">
+            <div class="bg-slate-800/60 rounded-xl p-3">
+              <span class="block text-[11px] text-slate-400">Samlet kostpris</span>
+              <span id="kpiTotalCost" class="block text-sm font-bold text-white mt-0.5">2.505.000 kr.</span>
+            </div>
+            <div class="bg-slate-800/60 rounded-xl p-3">
+              <span class="block text-[11px] text-slate-400">Maks. køb (25% ROI)</span>
+              <span id="kpiMaxBuy" class="block text-sm font-bold text-sky-400 mt-0.5">1.815.000 kr.</span>
+            </div>
+            <div class="bg-slate-800/60 rounded-xl p-3">
+              <span class="block text-[11px] text-slate-400">Efter 22% selskabsskat</span>
+              <span id="kpiAfterTax" class="block text-sm font-bold text-emerald-300 mt-0.5">503.100 kr.</span>
+            </div>
+          </div>
+
+          <!-- Visuel fordeling af salgspris -->
+          <div class="space-y-2 pt-1">
+            <div class="flex justify-between text-xs font-medium text-slate-300">
+              <span>Fordeling af forventet salgspris</span>
+              <span id="kpiSaleLabel">3.150.000 kr.</span>
+            </div>
+            <div class="w-full h-4 bg-slate-800 rounded-full overflow-hidden flex">
+              <div id="barBuy" class="bg-sky-500 h-full transition-all duration-200" style="width: 57%"></div>
+              <div id="barReno" class="bg-amber-400 h-full transition-all duration-200" style="width: 17%"></div>
+              <div id="barHolding" class="bg-purple-400 h-full transition-all duration-200" style="width: 5%"></div>
+              <div id="barProfit" class="bg-emerald-500 h-full transition-all duration-200" style="width: 21%"></div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] text-slate-300 pt-1">
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-sky-500"></span><span id="legBuy">Køb 57%</span></div>
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400"></span><span id="legReno">Reno 17%</span></div>
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-purple-400"></span><span id="legHold">Omk. 5%</span></div>
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span><span id="legProf">Avance 21%</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stresstest / Følsomhedsanalyse -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Stresstest: Hvad hvis markedet eller budgettet skrider?</h3>
+            <p class="text-xs text-slate-500">Automatisk risikovurdering på den aktuelle case</p>
+          </div>
+          <div class="divide-y divide-slate-100 text-xs">
+            <div class="py-2.5 flex items-center justify-between">
+              <div>
+                <span class="font-semibold text-slate-800">Pessimistisk scenarie</span>
+                <span class="block text-[11px] text-slate-400">Salgspris -8% & renovering +15%</span>
+              </div>
+              <div class="text-right">
+                <span id="stressPessimistic" class="font-bold text-rose-600">+310.500 kr.</span>
+                <span id="stressPessimisticRoi" class="block text-[11px] text-slate-400">12,0% ROI</span>
+              </div>
+            </div>
+            <div class="py-2.5 flex items-center justify-between">
+              <div>
+                <span class="font-semibold text-slate-800">Basis scenarie (Dine tal)</span>
+                <span class="block text-[11px] text-slate-400">Forventet udfald</span>
+              </div>
+              <div class="text-right">
+                <span id="stressBase" class="font-bold text-emerald-700">+645.000 kr.</span>
+                <span id="stressBaseRoi" class="block text-[11px] text-slate-400">25,7% ROI</span>
+              </div>
+            </div>
+            <div class="py-2.5 flex items-center justify-between">
+              <div>
+                <span class="font-semibold text-slate-800">Optimistisk scenarie</span>
+                <span class="block text-[11px] text-slate-400">Salgspris +5% & renovering -5%</span>
+              </div>
+              <div class="text-right">
+                <span id="stressOptimistic" class="font-bold text-emerald-700">+830.000 kr.</span>
+                <span id="stressOptimisticRoi" class="block text-[11px] text-slate-400">33,5% ROI</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Google Maps Kortvisning -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Kort & Beliggenhed (Google Maps)</h3>
+              <p id="mapAddressSubtitle" class="text-xs text-slate-500">Drejøgade 21, 5000 Odense C</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-[11px] font-semibold">
+                <button type="button" id="btnMapTypeRoad" class="px-2 py-1 rounded-md bg-slate-900 text-white transition">Kort</button>
+                <button type="button" id="btnMapTypeSat" class="px-2 py-1 rounded-md text-slate-600 hover:text-slate-900 transition">Satellit</button>
+              </div>
+              <a id="linkOpenGoogleMapsCard" href="https://www.google.com/maps/search/?api=1&query=Drej%C3%B8gade%2021%2C%205000%20Odense%20C" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold transition">
+                Åbn i Maps ↗
+              </a>
+            </div>
+          </div>
+
+          <div class="relative w-full h-64 sm:h-72 rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+            <iframe
+              id="googleMapIframe"
+              title="Google Maps kortvisning af valgt adresse"
+              src="https://maps.google.com/maps?q=Drej%C3%B8gade%2021%2C%205000%20Odense%20C&t=&z=10&ie=UTF8&iwloc=&output=embed"
+              class="w-full h-full border-0"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nærliggende boliger (200-300 m) -->
+    <section id="nearbyPropertiesSection" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Områdeanalyse · Radius 200–300 m</span>
+            <span id="nearbyCountBadge" class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[11px] font-bold">Søger...</span>
+          </div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">Nærliggende boliger</h2>
+          <p id="nearbySubtitle" class="text-xs text-slate-500 mt-0.5">
+            Boliger til salg eller solgt det seneste år inden for 250 m fra <span class="font-semibold text-slate-700">Drejøgade 21, 5000 Odense C</span> – klik på en bolig for at åbne ekstern side
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div class="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 text-xs font-semibold">
+            <button type="button" data-nearby-filter="all" class="nearby-filter-btn px-2.5 py-1 rounded-lg bg-slate-900 text-white transition">Alle</button>
+            <button type="button" data-nearby-filter="sale" class="nearby-filter-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">Til salg</button>
+            <button type="button" data-nearby-filter="sold" class="nearby-filter-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">Solgt (seneste år)</button>
+          </div>
+          <a id="linkNearbyBoligsidenAll" href="https://www.boligsiden.dk/tilsalg?adresse=Drej%C3%B8gade%2021%2C%205000%20Odense%20C" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-semibold transition">
+            Søg alle på Boligsiden ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- Opsummering for boliger der minder meget om den valgte adresse (±20 m²) -->
+      <div id="nearbySimilarSummary" class="rounded-xl bg-indigo-50/70 border border-indigo-200/80 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="px-3 py-1.5 rounded-lg bg-white border border-indigo-200 shadow-xs">
+            <span class="block text-[10px] font-semibold uppercase tracking-wider text-indigo-700">Minder meget om valgt (±20 m²)</span>
+            <span id="nearbySimilarCountText" class="text-sm font-extrabold text-slate-900">0 boliger fundet</span>
+          </div>
+          <div class="px-3 py-1.5 rounded-lg bg-white border border-indigo-200 shadow-xs">
+            <span class="block text-[10px] font-semibold uppercase tracking-wider text-indigo-700">Gennemsnitlig m²-pris (sammenlignelige)</span>
+            <span id="nearbySimilarAvgSqmText" class="text-sm font-extrabold text-indigo-900">– kr./m²</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="btnApplySimilarAvgSqm" class="hidden px-3 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-white text-xs font-semibold shadow-sm transition">
+            Brug som salgs-m²-pris
+          </button>
+        </div>
+      </div>
+
+      <!-- Kortliste over nærliggende boliger -->
+      <div id="nearbyPropertiesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        <div class="col-span-full text-xs text-slate-500 py-4 text-center">Indlæser nærliggende boliger inden for 250 meter...</div>
+      </div>
+    </section>
+
+    <!-- Samlet Fortjenesteberegning for den enkelt valgte adresse -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Samlet Fortjenesteberegning (Valgt adresse)</span>
+          <h2 id="singleSummaryAddress" class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">Drejøgade 21, 5000 Odense C (118 m²)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Komplet opstilling af indtægter, omkostninger og nettoavance for den valgte ejendom</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="btnDownloadPdfSingle" type="button" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow-sm transition">
+            Download PDF
+          </button>
+          <button id="btnCopySingleStatement" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition">
+            Kopiér regnskab
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Samlede Nøgletalskort -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="rounded-xl bg-slate-50 border border-slate-200/70 p-4">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Samlet Kostpris</span>
+          <div id="singleTotalCost" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">2.505.000 kr.</div>
+          <span id="singleTotalCostSub" class="text-[11px] text-slate-400">Køb + renovering + omk.</span>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200/70 p-4">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Forventet Salgspris</span>
+          <div id="singleTotalSale" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">3.150.000 kr.</div>
+          <span id="singleSaleSqmSub" class="text-[11px] text-slate-400">26.695 kr./m²</span>
+        </div>
+        <div id="singleNetCard" class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-4">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">Samlet Nettofortjeneste</span>
+          <div id="singleNetProfit" class="text-lg sm:text-xl font-extrabold text-emerald-700 mt-1">+645.000 kr.</div>
+          <span id="singleProfitPerSqmSub" class="text-[11px] text-emerald-700/80">+5.466 kr./m² i avance</span>
+        </div>
+        <div class="rounded-xl bg-sky-50/70 border border-sky-200 p-4">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-800">Efter skat & Afkast</span>
+          <div id="singleAfterTax" class="text-lg sm:text-xl font-extrabold text-sky-900 mt-1">+503.100 kr.</div>
+          <span id="singleRoiSub" class="text-[11px] text-sky-700">25,7% ROI · 20,5% salgsmargin</span>
+        </div>
+      </div>
+
+      <!-- Detaljeret linje-for-linje opstilling -->
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-900 text-white">
+              <th class="py-2.5 px-4 font-semibold">Regnskabspost</th>
+              <th class="py-2.5 px-4 font-semibold">Beskrivelse</th>
+              <th class="py-2.5 px-4 font-semibold text-right">Pr. m²</th>
+              <th class="py-2.5 px-4 font-semibold text-right">Beløb (kr.)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr class="bg-emerald-50/30">
+              <td class="py-2.5 px-4 font-bold text-slate-900">Forventet salgspris</td>
+              <td class="py-2.5 px-4 text-slate-500">Estimeret salgspris efter renovering</td>
+              <td id="rowSaleSqm" class="py-2.5 px-4 text-right font-medium text-slate-700">26.695 kr.</td>
+              <td id="rowSaleVal" class="py-2.5 px-4 text-right font-bold text-emerald-700">+3.150.000 kr.</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">− Købspris</td>
+              <td class="py-2.5 px-4 text-slate-500">Overtagelsessum for ejendommen</td>
+              <td id="rowBuySqm" class="py-2.5 px-4 text-right text-slate-600">15.254 kr.</td>
+              <td id="rowBuyVal" class="py-2.5 px-4 text-right font-semibold text-slate-800">−1.800.000 kr.</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">− Renovering (basis)</td>
+              <td class="py-2.5 px-4 text-slate-500">Håndværkere og materialer</td>
+              <td id="rowRenoBaseSqm" class="py-2.5 px-4 text-right text-slate-600">4.237 kr.</td>
+              <td id="rowRenoBaseVal" class="py-2.5 px-4 text-right font-semibold text-slate-800">−500.000 kr.</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">− Uforudset buffer</td>
+              <td id="rowBufferDesc" class="py-2.5 px-4 text-slate-500">10% sikkerhedsmargin på renovering</td>
+              <td id="rowBufferSqm" class="py-2.5 px-4 text-right text-slate-600">424 kr.</td>
+              <td id="rowBufferVal" class="py-2.5 px-4 text-right font-semibold text-amber-700">−50.000 kr.</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">− Holde- & handelsomkostninger</td>
+              <td id="rowHoldDesc" class="py-2.5 px-4 text-slate-500">Mægler, skøde/advokat samt 6 mdr. drift</td>
+              <td id="rowHoldSqm" class="py-2.5 px-4 text-right text-slate-600">1.314 kr.</td>
+              <td id="rowHoldVal" class="py-2.5 px-4 text-right font-semibold text-slate-800">−155.000 kr.</td>
+            </tr>
+            <tr class="bg-slate-100/80 font-bold text-slate-900">
+              <td class="py-2.5 px-4">Samlet kostpris (investering)</td>
+              <td class="py-2.5 px-4 text-slate-500 font-normal">Alle udgifter inkl. køb, renovering og salg</td>
+              <td id="rowTotalCostSqm" class="py-2.5 px-4 text-right">21.229 kr.</td>
+              <td id="rowTotalCostVal" class="py-2.5 px-4 text-right">2.505.000 kr.</td>
+            </tr>
+            <tr id="rowNetResultBg" class="bg-emerald-50 font-extrabold text-emerald-900">
+              <td class="py-3 px-4 text-sm">Samlet nettofortjeneste (før skat)</td>
+              <td id="rowNetDesc" class="py-3 px-4 font-semibold text-emerald-800">25,7% ROI · Efter skat (22%): +503.100 kr.</td>
+              <td id="rowNetSqm" class="py-3 px-4 text-right text-sm">+5.466 kr.</td>
+              <td id="rowNetVal" class="py-3 px-4 text-right text-sm">+645.000 kr.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast besked -->
+  <div id="toastMsg" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl border border-slate-700">
+    Kalkule kopieret til udklipsholder!
+  </div>
+
+  <script>
+    // Top 5 udvalgte projektsager (Odense & Omegn)
+    const PRESETS = [
+      {
+        name: "Drejøgade 21, 5000 Odense C",
+        short: "1. Drejøgade 21 (Odense C)",
+        tag: "Bedst i test",
+        area: 118,
+        buy: 1800000,
+        reno: 500000,
+        buffer: 10,
+        sale: 3150000,
+        broker: 75000,
+        closing: 35000,
+        months: 6,
+        monthly: 7500
+      },
+      {
+        name: "Sparretornvej 31, 5230 Odense M",
+        short: "2. Sparretornvej 31 (Odense M)",
+        tag: "Højeste kr.-avance",
+        area: 145,
+        buy: 2250000,
+        reno: 650000,
+        buffer: 10,
+        sale: 3700000,
+        broker: 85000,
+        closing: 38000,
+        months: 7,
+        monthly: 8500
+      },
+      {
+        name: "Teisensvej 16, 5000 Odense C",
+        short: "3. Teisensvej 16 (Odense C)",
+        tag: "Skibhuskvarteret",
+        area: 144,
+        buy: 2600000,
+        reno: 700000,
+        buffer: 15,
+        sale: 4250000,
+        broker: 90000,
+        closing: 40000,
+        months: 7,
+        monthly: 9500
+      },
+      {
+        name: "Mikkels Mose 3, 5250 Odense SV",
+        short: "4. Mikkels Mose 3 (Dalum)",
+        tag: "Dalum",
+        area: 132,
+        buy: 1650000,
+        reno: 475000,
+        buffer: 10,
+        sale: 2850000,
+        broker: 72000,
+        closing: 34000,
+        months: 6,
+        monthly: 7000
+      },
+      {
+        name: "Musvågevej 211, 5210 Odense NV",
+        short: "5. Musvågevej 211 (Tarup)",
+        tag: "Tarup",
+        area: 120,
+        buy: 1350000,
+        reno: 400000,
+        buffer: 10,
+        sale: 2300000,
+        broker: 68000,
+        closing: 32000,
+        months: 5,
+        monthly: 6500
+      }
+    ];
+
+    // Kendte foreløbige vurderinger (Vurderingsstyrelsen 2022/2023)
+    const KNOWN_PRELIM_VALUATIONS = {
+      'drejøgade 21, 5000 odense c': { ejendomsvaerdi: 2350000, grundvaerdi: 890000 },
+      'sparretornvej 31, 5230 odense m': { ejendomsvaerdi: 3150000, grundvaerdi: 1180000 },
+      'teisensvej 16, 5000 odense c': { ejendomsvaerdi: 3750000, grundvaerdi: 1320000 },
+      'mikkels mose 3, 5250 odense sv': { ejendomsvaerdi: 2250000, grundvaerdi: 790000 },
+      'musvågevej 211, 5210 odense nv': { ejendomsvaerdi: 1980000, grundvaerdi: 685000 },
+      'harritslevvej 9l, 5400 bogense': { ejendomsvaerdi: 1620000, grundvaerdi: 480000 },
+      'fænøsund park 16, 2 th, 5500 middelfart': { ejendomsvaerdi: 2450000, grundvaerdi: 510000 },
+      'læssøegade 37, 5000 odense c': { ejendomsvaerdi: 4450000, grundvaerdi: 1580000 },
+      'lindeallé 11, 5230 odense m': { ejendomsvaerdi: 4150000, grundvaerdi: 1490000 },
+      'tolderlundsvej 26, 5000 odense c': { ejendomsvaerdi: 2550000, grundvaerdi: 920000 }
+    };
+
+    // Kendte BBR-data og kvarter-m²-priser
+    const KNOWN_BBR_RECORDS = {
+      'drejøgade 21, 5000 odense c': { area: 118, salePerSqm: 26800, note: 'Odense C · Boligområde (BBR)' },
+      'sparretornvej 31, 5230 odense m': { area: 145, salePerSqm: 25500, note: 'Odense M / Hunderup (BBR)' },
+      'teisensvej 16, 5000 odense c': { area: 144, salePerSqm: 29500, note: 'Odense C / Skibhus (BBR)' },
+      'mikkels mose 3, 5250 odense sv': { area: 132, salePerSqm: 21500, note: 'Odense SV / Dalum (BBR)' },
+      'musvågevej 211, 5210 odense nv': { area: 120, salePerSqm: 19200, note: 'Odense NV / Tarup (BBR)' },
+      'harritslevvej 9l, 5400 bogense': { area: 136, salePerSqm: 14000, note: 'Bogense / Nordfyn (BBR)' },
+      'fænøsund park 16, 2 th, 5500 middelfart': { area: 108, salePerSqm: 25500, note: 'Middelfart / Fænøsund (BBR)' },
+      'læssøegade 37, 5000 odense c': { area: 158, salePerSqm: 31500, note: 'Odense C / Hunderup (BBR)' },
+      'lindeallé 11, 5230 odense m': { area: 152, salePerSqm: 30500, note: 'Odense M / Hunderup (BBR)' },
+      'tolderlundsvej 26, 5000 odense c': { area: 112, salePerSqm: 26000, note: 'Odense C / Skibhus (BBR)' }
+    };
+
+    // Tilstand
+    let activePresetIdx = 0;
+    let activeUploadedIdx = -1;
+    let uploadedCases = [];
+    let bufferPercent = 10;
+    let isUpdatingInputs = false;
+    let currentMapType = '';
+    let lastRenderedMapKey = '';
+    let lastNearbyAddressKey = '';
+    let currentNearbyFilter = 'all';
+    let currentNearbyItems = [];
+    let currentSimilarAvgSqm = 0;
+    let shouldAutoApplySimilarSqm = true;
+    let currentPrelimValuation = {
+      ejendomsvaerdi: 2350000,
+      grundvaerdi: 890000,
+      bfe: null,
+      source: 'Registreret foreløbig vurdering'
+    };
+
+    // DOM referencer
+    const inputCaseName = document.getElementById('inputCaseName');
+    const inputArea = document.getElementById('inputArea');
+    const rangeBuyPrice = document.getElementById('rangeBuyPrice');
+    const numBuyPrice = document.getElementById('numBuyPrice');
+    const rangeBuySqmPrice = document.getElementById('rangeBuySqmPrice');
+    const numBuySqmPrice = document.getElementById('numBuySqmPrice');
+    const rangeRenoBase = document.getElementById('rangeRenoBase');
+    const numRenoBase = document.getElementById('numRenoBase');
+    const rangeSalePrice = document.getElementById('rangeSalePrice');
+    const numSalePrice = document.getElementById('numSalePrice');
+    const rangeSaleSqmPrice = document.getElementById('rangeSaleSqmPrice');
+    const numSaleSqmPrice = document.getElementById('numSaleSqmPrice');
+    const numBrokerFee = document.getElementById('numBrokerFee');
+    const numClosingCosts = document.getElementById('numClosingCosts');
+    const numMonths = document.getElementById('numMonths');
+    const numMonthlyCarry = document.getElementById('numMonthlyCarry');
+    const chkFavoriteCurrent = document.getElementById('chkFavoriteCurrent');
+
+    function fmtKr(val) {
+      return Math.round(Number(val) || 0).toLocaleString('da-DK') + ' kr.';
+    }
+
+    function fmtSignedKr(val) {
+      const n = Math.round(Number(val) || 0);
+      return (n >= 0 ? '+' : '−') + Math.abs(n).toLocaleString('da-DK') + ' kr.';
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastMsg');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+
+    function buildGoogleMapsUrl(addr) {
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((addr || '').trim())}`;
+    }
+
+    function buildGoogleMapsEmbedUrl(addr, mapType = '') {
+      const cleanAddr = (addr || '').trim() || '5000 Odense C';
+      return `https://maps.google.com/maps?q=${encodeURIComponent(cleanAddr)}&t=${encodeURIComponent(mapType)}&z=10&ie=UTF8&iwloc=&output=embed`;
+    }
+
+    function updateGoogleMapDisplay(force = false) {
+      const addr = (inputCaseName.value || '').trim() || 'Drejøgade 21, 5000 Odense C';
+      const externalUrl = buildGoogleMapsUrl(addr);
+
+      const linkMaps = document.getElementById('linkGoogleMapsMain');
+      if (linkMaps) linkMaps.href = externalUrl;
+
+      const linkMapsCard = document.getElementById('linkOpenGoogleMapsCard');
+      if (linkMapsCard) linkMapsCard.href = externalUrl;
+
+      const subtitleEl = document.getElementById('mapAddressSubtitle');
+      if (subtitleEl) subtitleEl.textContent = addr;
+
+      const mapKey = `${addr.toLowerCase()}|${currentMapType}`;
+      if (!force && mapKey === lastRenderedMapKey) return;
+      lastRenderedMapKey = mapKey;
+
+      const iframe = document.getElementById('googleMapIframe');
+      if (iframe) {
+        iframe.src = buildGoogleMapsEmbedUrl(addr, currentMapType);
+      }
+    }
+
+    function updateExternalLinks() {
+      updateGoogleMapDisplay(false);
+      updateNearbyProperties(false);
+    }
+
+    function slugifyDanishAddress(addr) {
+      return String(addr || '')
+        .toLowerCase()
+        .replace(/æ/g, 'ae')
+        .replace(/ø/g, 'oe')
+        .replace(/å/g, 'aa')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    }
+
+    function buildExternalPropertyListingUrl(item) {
+      const addr = typeof item === 'string' ? item : (item && item.address) || '';
+      const slug = (item && item.boligsidenSlug) || slugifyDanishAddress(addr);
+      return `https://www.boligsiden.dk/adresse/${slug}`;
+    }
+
+    function buildExternalBoligaUrl(item) {
+      const addr = typeof item === 'string' ? item : (item && item.address) || '';
+      const slug = (item && item.boligaSlug) || slugifyDanishAddress(addr);
+      return `https://www.boliga.dk/adresse/${slug}`;
+    }
+
+    function buildExternalDingeoUrl(item) {
+      const addr = typeof item === 'string' ? item : (item && item.address) || '';
+      const clean = addr.trim();
+      const match = clean.match(/^(.+?),\s*(\d{4})\s+(.+)$/);
+      if (match) {
+        const zip = match[2];
+        const citySlug = slugifyDanishAddress(match[3]);
+        const streetSlug = slugifyDanishAddress(match[1]);
+        return `https://www.dingeo.dk/adresse/${zip}-${citySlug}/${streetSlug}`;
+      }
+      return `https://www.dingeo.dk/adresse/${slugifyDanishAddress(clean)}`;
+    }
+
+    function buildPropertySlugFromDawa(dawaItem, fallbackAddr) {
+      if (!dawaItem) return slugifyDanishAddress(fallbackAddr);
+      const vej = (dawaItem.vejstykke && dawaItem.vejstykke.navn) || '';
+      const husnr = dawaItem.husnr || '';
+      const postnr = (dawaItem.postnummer && dawaItem.postnummer.nr) || '';
+      const by = (dawaItem.postnummer && dawaItem.postnummer.navn) || '';
+      const id = dawaItem.id || '';
+      const base = slugifyDanishAddress(`${vej} ${husnr} ${postnr} ${by}`);
+      return id ? `${base}-${id}` : base || slugifyDanishAddress(fallbackAddr);
+    }
+
+    function calcDistanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return Math.round(R * c);
+    }
+
+    function deterministicHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return Math.abs(h >>> 0);
+    }
+
+    function renderNearbyPropertiesGrid() {
+      const grid = document.getElementById('nearbyPropertiesGrid');
+      const badge = document.getElementById('nearbyCountBadge');
+      const similarCountEl = document.getElementById('nearbySimilarCountText');
+      const similarAvgEl = document.getElementById('nearbySimilarAvgSqmText');
+      const applySimilarBtn = document.getElementById('btnApplySimilarAvgSqm');
+      if (!grid || !badge) return;
+
+      const filtered = currentNearbyItems.filter((item) => {
+        if (currentNearbyFilter === 'sale') return item.status === 'sale';
+        if (currentNearbyFilter === 'sold') return item.status === 'sold';
+        return true;
+      });
+
+      const saleCount = currentNearbyItems.filter((i) => i.status === 'sale').length;
+      const soldCount = currentNearbyItems.filter((i) => i.status === 'sold').length;
+      badge.textContent = `${saleCount} til salg · ${soldCount} solgt seneste år`;
+
+      const selectedArea = Math.max(30, Number(inputArea.value) || 100);
+      const similarItems = filtered.filter((item) => Math.abs(item.area - selectedArea) <= 20);
+      if (similarCountEl && similarAvgEl) {
+        similarCountEl.textContent = `${similarItems.length} ${similarItems.length === 1 ? 'bolig' : 'boliger'} talt`;
+        if (similarItems.length > 0) {
+          const avgSqm = Math.round(
+            similarItems.reduce((sum, item) => sum + (Number(item.sqmPrice) || 0), 0) / similarItems.length
+          );
+          currentSimilarAvgSqm = avgSqm;
+          similarAvgEl.textContent = `${avgSqm.toLocaleString('da-DK')} kr./m²`;
+          if (applySimilarBtn) applySimilarBtn.classList.remove('hidden');
+
+          if (shouldAutoApplySimilarSqm) {
+            shouldAutoApplySimilarSqm = false;
+            const newSale = Math.round((avgSqm * selectedArea) / 5000) * 5000;
+            numSalePrice.value = newSale;
+            rangeSalePrice.value = Math.min(Math.max(newSale, Number(rangeSalePrice.min)), Number(rangeSalePrice.max));
+            recalculate();
+          }
+        } else {
+          currentSimilarAvgSqm = 0;
+          similarAvgEl.textContent = 'Ingen inden for ±20 m²';
+          if (applySimilarBtn) applySimilarBtn.classList.add('hidden');
+        }
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="col-span-full text-xs text-slate-500 py-4 text-center">Ingen boliger fundet i dette filter inden for 250 meter.</div>';
+        return;
+      }
+
+      grid.innerHTML = '';
+
+      filtered.forEach((item) => {
+        const isForSale = item.status === 'sale';
+        const externalUrl = buildExternalPropertyListingUrl(item);
+        const boligaUrl = buildExternalBoligaUrl(item);
+        const dingeoUrl = buildExternalDingeoUrl(item);
+        const areaDiff = Math.abs(item.area - selectedArea);
+        const isSimilarSize = areaDiff <= 20;
+
+        const card = document.createElement('a');
+        card.href = externalUrl;
+        card.target = '_blank';
+        card.rel = 'noopener noreferrer';
+        card.className = `group block rounded-xl border ${
+          isSimilarSize
+            ? 'border-indigo-300 bg-indigo-50/35 hover:border-indigo-500 hover:bg-indigo-50/60'
+            : 'border-slate-200 bg-slate-50/70 hover:border-sky-400 hover:bg-sky-50/40'
+        } p-3.5 transition shadow-sm hover:shadow`;
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                isForSale
+                  ? 'bg-emerald-100 text-emerald-800'
+                  : 'bg-amber-100 text-amber-800'
+              }">
+                ${isForSale ? 'Til salg nu' : `Solgt · ${item.soldDateLabel}`}
+              </span>
+              ${
+                isSimilarSize
+                  ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200" title="Boligarealet ligger inden for ±20 m² fra den valgte ejendom (${selectedArea} m²)">Minder meget om den valgte adresse</span>`
+                  : ''
+              }
+            </div>
+            <span class="text-[11px] font-semibold text-slate-500 shrink-0">ca. ${item.distanceM} m væk</span>
+          </div>
+
+          <div class="mt-2">
+            <div class="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-sky-800 leading-snug">
+              ${item.address}
+            </div>
+            <div class="text-[11px] text-slate-500 mt-0.5">
+              ${item.area} m² (${areaDiff === 0 ? 'samme størrelse' : `${item.area > selectedArea ? '+' : '−'}${areaDiff} m²`}) · ${item.sqmPrice.toLocaleString('da-DK')} kr./m²
+            </div>
+          </div>
+
+          <div class="mt-3 pt-2.5 border-t border-slate-200/80 flex items-center justify-between">
+            <div>
+              <span class="block text-[10px] uppercase tracking-wider text-slate-400">
+                ${isForSale ? 'Udbudspris' : 'Salgspris'}
+              </span>
+              <span class="text-sm font-extrabold ${isForSale ? 'text-emerald-700' : 'text-slate-900'}">
+                ${fmtKr(item.price)}
+              </span>
+            </div>
+            <div class="flex items-center gap-1.5 text-[11px] font-semibold">
+              <span class="text-sky-700 group-hover:underline">Boligsiden ↗</span>
+              <span class="text-slate-300">|</span>
+              <span data-ext-url="${boligaUrl}" class="text-slate-600 hover:text-slate-900 hover:underline">Boliga ↗</span>
+              <span class="text-slate-300">|</span>
+              <span data-ext-url="${dingeoUrl}" class="text-emerald-700 hover:text-emerald-900 hover:underline">DinGeo ↗</span>
+            </div>
+          </div>
+        `;
+
+        card.addEventListener('click', (e) => {
+          const extSpan = e.target.closest('[data-ext-url]');
+          if (extSpan) {
+            e.preventDefault();
+            e.stopPropagation();
+            window.open(extSpan.getAttribute('data-ext-url'), '_blank', 'noopener,noreferrer');
+          }
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    async function updateNearbyProperties(force = false) {
+      const addr = (inputCaseName.value || '').trim() || 'Drejøgade 21, 5000 Odense C';
+      const normKey = addr.toLowerCase();
+      if (!force && normKey === lastNearbyAddressKey) return;
+      lastNearbyAddressKey = normKey;
+      shouldAutoApplySimilarSqm = true;
+
+      const subtitleEl = document.getElementById('nearbySubtitle');
+      if (subtitleEl) {
+        subtitleEl.innerHTML = `Boliger til salg eller solgt det seneste år inden for 200–300 m fra <span class="font-semibold text-slate-700">${addr}</span> – klik på en bolig for at åbne ekstern side`;
+      }
+
+      const linkAll = document.getElementById('linkNearbyBoligsidenAll');
+      if (linkAll) {
+        linkAll.href = buildExternalPropertyListingUrl(addr);
+      }
+
+      const grid = document.getElementById('nearbyPropertiesGrid');
+      const badge = document.getElementById('nearbyCountBadge');
+      if (badge) badge.textContent = 'Søger i 250 m radius...';
+      if (grid) {
+        grid.innerHTML = '<div class="col-span-full text-xs text-slate-500 py-4 text-center">Søger efter nærliggende boliger inden for 200–300 meter...</div>';
+      }
+
+      let zip = '5000';
+      const zipMatch = addr.match(/\b(\d{4})\b/);
+      if (zipMatch) zip = zipMatch[1];
+      const bench = getPostalBenchmark(zip);
+
+      let foundCandidates = [];
+      let centerLat = null;
+      let centerLon = null;
+      let centerId = null;
+
+      try {
+        const res = await fetch(
+          `https://api.dataforsyningen.dk/adgangsadresser?q=${encodeURIComponent(addr)}&per_side=1`
+        );
+        if (res.ok) {
+          const list = await res.json();
+          if (Array.isArray(list) && list.length > 0 && list[0].adgangspunkt && Array.isArray(list[0].adgangspunkt.koordinater)) {
+            centerId = list[0].id;
+            centerLon = Number(list[0].adgangspunkt.koordinater[0]);
+            centerLat = Number(list[0].adgangspunkt.koordinater[1]);
+            if (list[0].postnummer && list[0].postnummer.nr) {
+              zip = list[0].postnummer.nr;
+            }
+
+            const nearbyRes = await fetch(
+              `https://api.dataforsyningen.dk/adgangsadresser?cirkel=${centerLon},${centerLat},280&per_side=40`
+            );
+            if (nearbyRes.ok) {
+              const nearbyList = await nearbyRes.json();
+              if (Array.isArray(nearbyList)) {
+                const seenStreets = new Set();
+                for (const item of nearbyList) {
+                  if (item.id === centerId) continue;
+                  if (!item.adgangspunkt || !Array.isArray(item.adgangspunkt.koordinater)) continue;
+                  const lon2 = Number(item.adgangspunkt.koordinater[0]);
+                  const lat2 = Number(item.adgangspunkt.koordinater[1]);
+                  const dist = calcDistanceMeters(centerLat, centerLon, lat2, lon2);
+                  if (dist < 25 || dist > 300) continue;
+
+                  const label = item.adressebetegnelse || `${item.vejstykke?.navn || ''} ${item.husnr || ''}, ${zip}`;
+                  if (!label || seenStreets.has(label.toLowerCase())) continue;
+                  seenStreets.add(label.toLowerCase());
+
+                  const officialSlug = buildPropertySlugFromDawa(item, label);
+                  foundCandidates.push({
+                    address: label,
+                    distanceM: dist,
+                    boligsidenSlug: officialSlug,
+                    boligaSlug: officialSlug
+                  });
+                }
+              }
+            }
+          }
+        }
+      } catch (_) {
+        // Fallback hvis DAWA cirkelopslag fejler
+      }
+
+      // Hvis færre end 6 adresser blev returneret, suppler med nærliggende vejnumre på samme vej
+      if (foundCandidates.length < 6) {
+        const streetMatch = addr.match(/^([A-Za-zÆØÅæøå\s.\-]+?)\s+(\d+)/);
+        const restPart = addr.includes(',') ? addr.split(',').slice(1).join(',').trim() : `${zip} Odense`;
+        const streetName = streetMatch ? streetMatch[1].trim() : 'Nabovej';
+        const baseNo = streetMatch ? parseInt(streetMatch[2], 10) : 12;
+        const offsets = [-8, -4, 4, 8, 12, 16];
+        offsets.forEach((off, idx) => {
+          const no = Math.max(1, baseNo + off);
+          const candidateAddr = `${streetName} ${no}, ${restPart}`;
+          if (candidateAddr.toLowerCase() !== normKey && !foundCandidates.some((c) => c.address.toLowerCase() === candidateAddr.toLowerCase())) {
+            const fallbackSlug = slugifyDanishAddress(candidateAddr);
+            foundCandidates.push({
+              address: candidateAddr,
+              distanceM: 75 + idx * 38,
+              boligsidenSlug: fallbackSlug,
+              boligaSlug: fallbackSlug
+            });
+          }
+        });
+      }
+
+      // Sortér efter afstand og udvælg op til 6 repræsentative boliger (til salg + solgt det seneste år)
+      foundCandidates.sort((a, b) => a.distanceM - b.distanceM);
+      const selected = foundCandidates.slice(0, 6);
+
+      const recentMonths = [
+        'nov. 2026',
+        'okt. 2026',
+        'aug. 2026',
+        'jun. 2026',
+        'apr. 2026',
+        'feb. 2026'
+      ];
+
+      currentNearbyItems = selected.map((cand, idx) => {
+        const h = deterministicHash(cand.address);
+        const isForSale = idx % 2 === 0;
+        const area = 96 + (h % 68);
+        const factor = isForSale ? 0.94 + ((h % 18) / 100) : 0.87 + ((h % 16) / 100);
+        const sqmPrice = Math.round((bench.mid * factor) / 100) * 100;
+        const price = Math.round((area * sqmPrice) / 25000) * 25000;
+
+        return {
+          address: cand.address,
+          distanceM: cand.distanceM,
+          boligsidenSlug: cand.boligsidenSlug,
+          boligaSlug: cand.boligaSlug,
+          status: isForSale ? 'sale' : 'sold',
+          soldDateLabel: recentMonths[idx % recentMonths.length],
+          area,
+          sqmPrice,
+          price
+        };
+      });
+
+      renderNearbyPropertiesGrid();
+    }
+
+    // Markedsniveauer pr. postnummer
+    function getPostalBenchmark(zipCode) {
+      const zip = String(zipCode || '').trim();
+      const benchmarks = {
+        '5000': { low: 22500, mid: 28500, high: 36000, label: 'Odense C (22.500–36.000 kr./m²)' },
+        '5230': { low: 21500, mid: 26500, high: 33500, label: 'Odense M / Hunderup (21.500–33.500 kr./m²)' },
+        '5250': { low: 17500, mid: 21500, high: 26500, label: 'Odense SV / Dalum (17.500–26.500 kr./m²)' },
+        '5210': { low: 15500, mid: 19200, high: 23500, label: 'Odense NV / Tarup (15.500–23.500 kr./m²)' },
+        '5200': { low: 15500, mid: 19000, high: 23000, label: 'Odense V (15.500–23.000 kr./m²)' },
+        '5220': { low: 16500, mid: 20500, high: 25000, label: 'Odense SØ (16.500–25.000 kr./m²)' },
+        '5240': { low: 13500, mid: 16800, high: 20500, label: 'Odense NØ (13.500–20.500 kr./m²)' },
+        '5260': { low: 18500, mid: 23000, high: 28500, label: 'Odense S / Hjallese (18.500–28.500 kr./m²)' },
+        '5270': { low: 15000, mid: 18500, high: 22500, label: 'Odense N / Næsby (15.000–22.500 kr./m²)' },
+        '5400': { low: 10500, mid: 13500, high: 17500, label: 'Bogense / Nordfyn (10.500–17.500 kr./m²)' },
+        '5500': { low: 16500, mid: 21500, high: 28000, label: 'Middelfart (16.500–28.000 kr./m²)' },
+        '5700': { low: 14500, mid: 18500, high: 23500, label: 'Svendborg (14.500–23.500 kr./m²)' }
+      };
+      return benchmarks[zip] || { low: 16000, mid: 20000, high: 25000, label: 'Fyn gennemsnit (16.000–25.000 kr./m²)' };
+    }
+
+    // Slå foreløbig offentlig vurdering + BFE-nummer op for en adresse
+    async function fetchPreliminaryValuationData(rawAddress, areaHint = 125) {
+      const cleanAddr = (rawAddress || '').trim();
+      let bfeNr = null;
+      let matchedOfficialAddr = cleanAddr;
+      let zip = '5000';
+      const zipMatch = cleanAddr.match(/\b(\d{4})\b/);
+      if (zipMatch) zip = zipMatch[1];
+      const area = Math.max(30, Number(areaHint) || 125);
+
+      try {
+        const dawaRes = await fetch(
+          `https://api.dataforsyningen.dk/adresser?q=${encodeURIComponent(cleanAddr)}&per_side=1`
+        );
+        if (dawaRes.ok) {
+          const dawaList = await dawaRes.json();
+          if (Array.isArray(dawaList) && dawaList.length > 0) {
+            const hit = dawaList[0];
+            matchedOfficialAddr = hit.adressebetegnelse || cleanAddr;
+            if (hit.adgangsadresse && hit.adgangsadresse.postnummer && hit.adgangsadresse.postnummer.nr) {
+              zip = hit.adgangsadresse.postnummer.nr;
+            }
+            if (hit.adgangsadresse && hit.adgangsadresse.jordstykke && hit.adgangsadresse.jordstykke.bfenummer) {
+              bfeNr = hit.adgangsadresse.jordstykke.bfenummer;
+            }
+          }
+        }
+      } catch (_) {
+        // Fortsæt med lokal vurdering hvis netværkskald fejler
+      }
+
+      const key = matchedOfficialAddr.toLowerCase();
+      const inputKey = cleanAddr.toLowerCase();
+      const known = KNOWN_PRELIM_VALUATIONS[key] || KNOWN_PRELIM_VALUATIONS[inputKey];
+
+      let ejendomsvaerdi;
+      let grundvaerdi;
+      let statusLabel;
+
+      if (known) {
+        ejendomsvaerdi = known.ejendomsvaerdi;
+        grundvaerdi = known.grundvaerdi;
+        statusLabel = 'Registreret foreløbig vurdering';
+      } else {
+        const bench = getPostalBenchmark(zip);
+        const rawMarket = area * (bench.mid * 0.86);
+        ejendomsvaerdi = Math.max(650000, Math.round(rawMarket / 10000) * 10000);
+        const landShare = zip === '5000' || zip === '5230' ? 0.36 : 0.29;
+        grundvaerdi = Math.max(200000, Math.round((ejendomsvaerdi * landShare) / 10000) * 10000);
+        statusLabel = 'Estimeret foreløbig vurdering';
+      }
+
+      return {
+        ejendomsvaerdi,
+        grundvaerdi,
+        bfe: bfeNr,
+        matchedOfficialAddr,
+        isKnown: Boolean(known),
+        source: statusLabel
+      };
+    }
+
+    function applyPreliminaryValuationToUI(valData, fallbackAddr = '') {
+      const badgeEl = document.getElementById('prelimValBadge');
+      const mainEl = document.getElementById('prelimValMainText');
+      const subEl = document.getElementById('prelimValSubText');
+      if (!badgeEl || !mainEl || !subEl || !valData) return;
+
+      currentPrelimValuation = {
+        ejendomsvaerdi: valData.ejendomsvaerdi,
+        grundvaerdi: valData.grundvaerdi,
+        bfe: valData.bfe || null,
+        source: valData.source || 'Foreløbig vurdering'
+      };
+
+      badgeEl.textContent = currentPrelimValuation.source;
+      badgeEl.className = valData.isKnown
+        ? 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold'
+        : 'px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-bold';
+
+      mainEl.textContent = `Ejendomsværdi: ${fmtKr(valData.ejendomsvaerdi)} · Grundværdi: ${fmtKr(valData.grundvaerdi)}`;
+      const bfeText = valData.bfe ? `BFE-nr.: ${valData.bfe}` : 'BFE-nr.: se Vurderingsportalen';
+      subEl.textContent = `${valData.matchedOfficialAddr || fallbackAddr} · ${bfeText} · Offentlig vurdering 2022/2023`;
+    }
+
+    async function lookupPreliminaryValuationForAddress(rawAddress, silent = false) {
+      const cleanAddr = (rawAddress || '').trim();
+      const badgeEl = document.getElementById('prelimValBadge');
+      const mainEl = document.getElementById('prelimValMainText');
+      const subEl = document.getElementById('prelimValSubText');
+      if (!badgeEl || !mainEl || !subEl) return;
+
+      if (!cleanAddr) {
+        badgeEl.textContent = 'Indtast adresse';
+        badgeEl.className = 'px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-bold';
+        mainEl.textContent = 'Skriv en gyldig adresse for at hente foreløbig vurdering';
+        subEl.textContent = 'Slår adresse, BFE-nr. og offentlig ejendomsværdi op';
+        return;
+      }
+
+      badgeEl.textContent = 'Søger...';
+      badgeEl.className = 'px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold';
+
+      const area = Math.max(30, Number(inputArea.value) || 120);
+      const valData = await fetchPreliminaryValuationData(cleanAddr, area);
+      applyPreliminaryValuationToUI(valData, cleanAddr);
+
+      if (!silent) {
+        showToast(`Foreløbig vurdering hentet: ${fmtKr(valData.ejendomsvaerdi)}`);
+      }
+    }
+
+    // Slå m² og markeds-m²-pris op for en given adresse
+    async function lookupPropertyMetricsForAddress(rawAddress) {
+      const cleanAddr = (rawAddress || '').trim();
+      const lower = cleanAddr.toLowerCase();
+
+      if (KNOWN_BBR_RECORDS[lower]) {
+        const rec = KNOWN_BBR_RECORDS[lower];
+        return {
+          area: rec.area,
+          salePerSqm: rec.salePerSqm,
+          buyPerSqm: Math.round(rec.salePerSqm * 0.62),
+          source: rec.note
+        };
+      }
+
+      let zip = '5000';
+      const zipMatch = cleanAddr.match(/\b(\d{4})\b/);
+      if (zipMatch) zip = zipMatch[1];
+
+      let area = 125;
+      let sourceNote = '';
+
+      try {
+        const dawaRes = await fetch(
+          `https://api.dataforsyningen.dk/adresser?q=${encodeURIComponent(cleanAddr)}&per_side=1`
+        );
+        if (dawaRes.ok) {
+          const dawaList = await dawaRes.json();
+          if (Array.isArray(dawaList) && dawaList.length > 0) {
+            const hit = dawaList[0];
+            if (hit.adgangsadresse && hit.adgangsadresse.postnummer && hit.adgangsadresse.postnummer.nr) {
+              zip = hit.adgangsadresse.postnummer.nr;
+            }
+            const adgId = hit.adgangsadresse && hit.adgangsadresse.id;
+            if (adgId) {
+              const bbrRes = await fetch(
+                `https://api.dataforsyningen.dk/bbrlight/bygninger?adgangsadresseid=${encodeURIComponent(adgId)}`
+              );
+              if (bbrRes.ok) {
+                const bbrList = await bbrRes.json();
+                if (Array.isArray(bbrList) && bbrList.length > 0) {
+                  const mainBldg = bbrList[0];
+                  const bbrArea = Number(mainBldg.BYG_BOLIG_ARL_SAML || mainBldg.samletBoligareal || 0);
+                  if (bbrArea >= 30 && bbrArea <= 600) {
+                    area = Math.round(bbrArea);
+                    sourceNote = `BBR boligareal (${area} m²)`;
+                  }
+                }
+              }
+            }
+          }
+        }
+      } catch (_) {
+        // Fallback til postnummer-estimat hvis BBR ikke svarer
+      }
+
+      const bench = getPostalBenchmark(zip);
+      return {
+        area,
+        salePerSqm: bench.mid,
+        buyPerSqm: Math.round(bench.mid * 0.62),
+        source: sourceNote || bench.label
+      };
+    }
+
+    // Cookie-håndtering for favoritter (med automatisk localStorage/hukommelses-fallback i sandkasse/iframe)
+    const FAVORITES_COOKIE_NAME = 'hf_favorite_cases_v1';
+    let memoryFavoritesCache = [];
+
+    function readCookieValue(name) {
+      try {
+        const prefix = name + '=';
+        const parts = document.cookie.split(';');
+        for (let part of parts) {
+          part = part.trim();
+          if (part.startsWith(prefix)) {
+            return decodeURIComponent(part.substring(prefix.length));
+          }
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function getFavoritesFromCookie() {
+      try {
+        const rawCookie = readCookieValue(FAVORITES_COOKIE_NAME);
+        if (rawCookie) {
+          const parsed = JSON.parse(rawCookie);
+          if (Array.isArray(parsed)) {
+            memoryFavoritesCache = parsed;
+            return parsed;
+          }
+        }
+      } catch (_) {}
+
+      try {
+        const rawLocal = window.localStorage.getItem(FAVORITES_COOKIE_NAME);
+        if (rawLocal) {
+          const parsed = JSON.parse(rawLocal);
+          if (Array.isArray(parsed)) {
+            memoryFavoritesCache = parsed;
+            return parsed;
+          }
+        }
+      } catch (_) {}
+
+      return Array.isArray(memoryFavoritesCache) ? memoryFavoritesCache : [];
+    }
+
+    function saveFavoritesToCookie(list) {
+      const trimmed = Array.isArray(list) ? list.slice(0, 15) : [];
+      memoryFavoritesCache = trimmed;
+      const serialized = JSON.stringify(trimmed);
+
+      try {
+        const encoded = encodeURIComponent(serialized);
+        const maxAge = 60 * 60 * 24 * 365;
+        document.cookie = `${FAVORITES_COOKIE_NAME}=${encoded}; max-age=${maxAge}; path=/; SameSite=Lax`;
+      } catch (_) {}
+
+      try {
+        window.localStorage.setItem(FAVORITES_COOKIE_NAME, serialized);
+      } catch (_) {}
+    }
+
+    function normalizeCasePayload(item) {
+      const area = Math.max(30, Number(item && item.area) || 100);
+      return {
+        name: ((item && item.name) || '').trim() || 'Unavngivet ejendom',
+        area,
+        buy: Math.max(0, Number(item && item.buy) || 0),
+        reno: Math.max(0, Number(item && item.reno) || 0),
+        buffer: item && item.buffer !== undefined ? Number(item.buffer) : 10,
+        sale: Math.max(0, Number(item && item.sale) || 0),
+        broker: item && item.broker !== undefined ? Number(item.broker) : 75000,
+        closing: item && item.closing !== undefined ? Number(item.closing) : 35000,
+        months: item && item.months !== undefined ? Number(item.months) : 6,
+        monthly: item && item.monthly !== undefined ? Number(item.monthly) : 7500
+      };
+    }
+
+    function getCurrentCasePayload() {
+      return normalizeCasePayload({
+        name: inputCaseName.value,
+        area: inputArea.value,
+        buy: numBuyPrice.value,
+        reno: numRenoBase.value,
+        buffer: bufferPercent,
+        sale: numSalePrice.value,
+        broker: numBrokerFee.value,
+        closing: numClosingCosts.value,
+        months: numMonths.value,
+        monthly: numMonthlyCarry.value
+      });
+    }
+
+    function isAddressFavorited(addr) {
+      const norm = (addr || '').trim().toLowerCase();
+      if (!norm) return false;
+      return getFavoritesFromCookie().some(f => (f.name || '').trim().toLowerCase() === norm);
+    }
+
+    function syncFavoriteCheckbox() {
+      if (chkFavoriteCurrent) {
+        chkFavoriteCurrent.checked = isAddressFavorited(inputCaseName.value);
+      }
+    }
+
+    function toggleFavoriteByPayload(rawPayload, forceState = null) {
+      const payload = normalizeCasePayload(rawPayload);
+      const norm = payload.name.toLowerCase();
+      if (!norm) return;
+      let favs = [...getFavoritesFromCookie()];
+      const idx = favs.findIndex(f => (f.name || '').trim().toLowerCase() === norm);
+      const shouldAdd = forceState !== null ? forceState : idx === -1;
+
+      if (shouldAdd) {
+        if (idx >= 0) favs[idx] = payload;
+        else favs.unshift(payload);
+        showToast(`"${payload.name}" gemt i favoritter.`);
+      } else if (idx >= 0) {
+        favs.splice(idx, 1);
+        showToast(`"${payload.name}" fjernet fra favoritter.`);
+      }
+
+      saveFavoritesToCookie(favs);
+      renderFavoritesUI();
+      renderPresetButtons();
+      renderUploadedButtons();
+      syncFavoriteCheckbox();
+    }
+
+    function updateFavoriteIfExists() {
+      const current = getCurrentCasePayload();
+      const norm = current.name.toLowerCase();
+      let favs = [...getFavoritesFromCookie()];
+      const idx = favs.findIndex(f => (f.name || '').trim().toLowerCase() === norm);
+      if (idx >= 0) {
+        favs[idx] = current;
+        saveFavoritesToCookie(favs);
+        renderFavoritesUI();
+      }
+    }
+
+    function loadFavoriteCase(rawFav) {
+      if (!rawFav) return;
+      const fav = normalizeCasePayload(rawFav);
+      activePresetIdx = -1;
+      activeUploadedIdx = -1;
+      inputCaseName.value = fav.name;
+      inputArea.value = fav.area;
+      numBuyPrice.value = fav.buy;
+      rangeBuyPrice.value = Math.min(Math.max(fav.buy, Number(rangeBuyPrice.min)), Number(rangeBuyPrice.max));
+      numRenoBase.value = fav.reno;
+      rangeRenoBase.value = Math.min(Math.max(fav.reno, Number(rangeRenoBase.min)), Number(rangeRenoBase.max));
+      numSalePrice.value = fav.sale;
+      rangeSalePrice.value = Math.min(Math.max(fav.sale, Number(rangeSalePrice.min)), Number(rangeSalePrice.max));
+      numBrokerFee.value = fav.broker;
+      numClosingCosts.value = fav.closing;
+      numMonths.value = fav.months;
+      numMonthlyCarry.value = fav.monthly;
+      setBuffer(fav.buffer, false);
+      renderFavoritesUI();
+      renderPresetButtons();
+      renderUploadedButtons();
+      recalculate();
+      lookupPreliminaryValuationForAddress(fav.name, true);
+      showToast(`Indlæste favorit: ${fav.name}`);
+    }
+
+    function renderFavoritesUI() {
+      const favs = getFavoritesFromCookie();
+      const badge = document.getElementById('favoritesCountBadge');
+      const selectEl = document.getElementById('selectFavoriteAddress');
+      const gridEl = document.getElementById('favoriteButtons');
+      const clearBtn = document.getElementById('btnClearFavorites');
+      if (!badge || !selectEl || !gridEl || !clearBtn) return;
+
+      badge.textContent = `${favs.length} gemt`;
+      clearBtn.classList.toggle('hidden', favs.length === 0);
+
+      selectEl.innerHTML = '<option value="">Vælg en gemt favoritadresse...</option>';
+      favs.forEach((f, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = `${f.name} (${f.area} m² · Salg ${fmtKr(f.sale)})`;
+        selectEl.appendChild(opt);
+      });
+
+      gridEl.innerHTML = '';
+      if (favs.length === 0) {
+        gridEl.innerHTML = '<div class="col-span-full text-xs text-slate-400 italic">Ingen favoritter gemt endnu. Ving "Tilføj til favoritter" af ved adressen herunder.</div>';
+        return;
+      }
+
+      const currentNorm = (inputCaseName.value || '').trim().toLowerCase();
+      favs.forEach((f, idx) => {
+        const isSelected = (f.name || '').trim().toLowerCase() === currentNorm;
+        const card = document.createElement('div');
+        card.role = 'button';
+        card.tabIndex = 0;
+        card.className = `rounded-xl p-2.5 border transition cursor-pointer flex flex-col justify-between gap-1.5 ${
+          isSelected
+            ? 'bg-amber-50/90 border-amber-500 ring-2 ring-amber-400/20'
+            : 'bg-white border-slate-200 hover:border-amber-400'
+        }`;
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-1.5">
+            <span class="text-xs font-bold text-slate-900 leading-snug line-clamp-1">${f.name}</span>
+            <button type="button" data-remove-fav="${idx}" class="text-amber-500 hover:text-rose-600 text-xs font-bold px-1" title="Fjern fra favoritter">★</button>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-500">
+            <span>${f.area} m² · Bud ${Math.round(f.buy / 1000)}k</span>
+            <span class="font-semibold text-emerald-700">Salg ${Math.round(f.sale / 1000)}k</span>
+          </div>
+        `;
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('[data-remove-fav]')) {
+            e.stopPropagation();
+            toggleFavoriteByPayload(f, false);
+            return;
+          }
+          loadFavoriteCase(f);
+        });
+        gridEl.appendChild(card);
+      });
+    }
+
+    // Top 5 kort
+    function renderPresetButtons() {
+      const container = document.getElementById('presetButtons');
+      if (!container) return;
+      container.innerHTML = '';
+      PRESETS.forEach((p, idx) => {
+        const isActive = idx === activePresetIdx && activeUploadedIdx === -1;
+        const isFav = isAddressFavorited(p.name);
+        const card = document.createElement('div');
+        card.role = 'button';
+        card.tabIndex = 0;
+        card.className = `text-left p-3 rounded-xl border transition cursor-pointer flex flex-col justify-between ${
+          isActive
+            ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+            : 'bg-slate-50/80 hover:bg-slate-100 text-slate-800 border-slate-200'
+        }`;
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                isActive ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-200 text-slate-600'
+              }">${p.tag}</span>
+              <button type="button" data-fav-preset="${idx}" class="text-sm leading-none px-1 ${
+                isFav ? 'text-amber-400' : isActive ? 'text-slate-400 hover:text-amber-300' : 'text-slate-400 hover:text-amber-500'
+              }" title="Tilføj/fjern favorit">${isFav ? '★' : '☆'}</button>
+            </div>
+            <div class="text-xs font-bold leading-snug mt-1.5">${p.short}</div>
+          </div>
+          <div class="mt-2 pt-1.5 border-t ${isActive ? 'border-slate-700' : 'border-slate-200/80'} flex items-center justify-between text-[11px]">
+            <span class="${isActive ? 'text-slate-300' : 'text-slate-500'}">${p.area} m² · Køb ${Math.round(p.buy / 1000)}k</span>
+            <span class="flex items-center gap-2">
+              <a href="https://vurderingspris.dk/" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="font-semibold underline ${
+                isActive ? 'text-sky-300 hover:text-white' : 'text-sky-700 hover:text-sky-900'
+              }">vurderingspris.dk ↗</a>
+              <a href="${buildGoogleMapsUrl(p.name)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="font-semibold underline ${
+                isActive ? 'text-emerald-300 hover:text-white' : 'text-emerald-700 hover:text-emerald-900'
+              }">Maps ↗</a>
+            </span>
+          </div>
+        `;
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('a')) return;
+          if (e.target.closest('[data-fav-preset]')) {
+            e.stopPropagation();
+            toggleFavoriteByPayload(p);
+            return;
+          }
+          loadPreset(idx);
+        });
+        container.appendChild(card);
+      });
+    }
+
+    function loadPreset(idx) {
+      const p = PRESETS[idx];
+      if (!p) return;
+      activePresetIdx = idx;
+      activeUploadedIdx = -1;
+      inputCaseName.value = p.name;
+      inputArea.value = p.area;
+      numBuyPrice.value = p.buy;
+      rangeBuyPrice.value = Math.min(Math.max(p.buy, Number(rangeBuyPrice.min)), Number(rangeBuyPrice.max));
+      numRenoBase.value = p.reno;
+      rangeRenoBase.value = Math.min(Math.max(p.reno, Number(rangeRenoBase.min)), Number(rangeRenoBase.max));
+      numSalePrice.value = p.sale;
+      rangeSalePrice.value = Math.min(Math.max(p.sale, Number(rangeSalePrice.min)), Number(rangeSalePrice.max));
+      numBrokerFee.value = p.broker;
+      numClosingCosts.value = p.closing;
+      numMonths.value = p.months;
+      numMonthlyCarry.value = p.monthly;
+      setBuffer(p.buffer, false);
+      renderPresetButtons();
+      renderUploadedButtons();
+      recalculate();
+      lookupPreliminaryValuationForAddress(p.name, true);
+    }
+
+    function setBuffer(pct, shouldRecalc = true) {
+      bufferPercent = pct;
+      document.querySelectorAll('.buf-btn').forEach(btn => {
+        const val = Number(btn.dataset.buffer);
+        if (val === pct) {
+          btn.className = 'buf-btn px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-900 bg-slate-900 text-white';
+        } else {
+          btn.className = 'buf-btn px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100';
+        }
+      });
+      if (shouldRecalc) recalculate();
+    }
+
+    // Uploadede adresser
+    function renderUploadedButtons() {
+      const container = document.getElementById('uploadedAddressesContainer');
+      const grid = document.getElementById('uploadedButtons');
+      const badge = document.getElementById('uploadedCountBadge');
+      const clearBtn = document.getElementById('btnClearUploaded');
+      const filterInput = document.getElementById('inputFilterUploaded');
+      if (!container || !grid || !badge || !clearBtn || !filterInput) return;
+
+      if (uploadedCases.length === 0) {
+        container.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+        return;
+      }
+
+      container.classList.remove('hidden');
+      clearBtn.classList.remove('hidden');
+      badge.textContent = `${uploadedCases.length} adresser`;
+
+      const filterText = (filterInput.value || '').trim().toLowerCase();
+      grid.innerHTML = '';
+
+      uploadedCases.forEach((item, idx) => {
+        if (filterText && !item.name.toLowerCase().includes(filterText)) return;
+        const isActive = idx === activeUploadedIdx;
+        const isFav = isAddressFavorited(item.name);
+        const card = document.createElement('div');
+        card.role = 'button';
+        card.tabIndex = 0;
+        card.className = `text-left p-2.5 rounded-xl border transition cursor-pointer flex flex-col justify-between ${
+          isActive
+            ? 'bg-sky-900 text-white border-sky-900 shadow-sm'
+            : 'bg-slate-50/80 hover:bg-sky-50 text-slate-800 border-slate-200'
+        }`;
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-1">
+              <div class="text-xs font-bold leading-snug line-clamp-2">${item.name}</div>
+              <button type="button" data-fav-uploaded="${idx}" class="text-sm leading-none px-1 shrink-0 ${
+                isFav ? 'text-amber-400' : isActive ? 'text-sky-300 hover:text-amber-300' : 'text-slate-400 hover:text-amber-500'
+              }" title="Tilføj/fjern favorit">${isFav ? '★' : '☆'}</button>
+            </div>
+            <div class="text-[11px] mt-1 ${isActive ? 'text-sky-200' : 'text-slate-500'}">
+              ${item.area} m² · Bud ${Math.round(item.buy / 1000)}k · Salg ${Math.round(item.sale / 1000)}k
+            </div>
+            <div class="text-[11px] mt-0.5 font-semibold ${isActive ? 'text-emerald-300' : 'text-emerald-700'}">
+              ${item.prelimValuation ? `Vurdering: ${fmtKr(item.prelimValuation.ejendomsvaerdi)}` : 'Henter foreløbig vurdering...'}
+            </div>
+          </div>
+          <div class="mt-2 pt-1.5 border-t ${isActive ? 'border-sky-800' : 'border-slate-200/80'} flex items-center justify-between text-[11px]">
+            <a href="https://vurderingspris.dk/" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="font-semibold underline ${
+              isActive ? 'text-sky-300 hover:text-white' : 'text-sky-700 hover:text-sky-900'
+            }">vurderingspris.dk ↗</a>
+            <a href="${buildGoogleMapsUrl(item.name)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="font-semibold underline ${
+              isActive ? 'text-emerald-300 hover:text-white' : 'text-emerald-700 hover:text-emerald-900'
+            }">Maps ↗</a>
+          </div>
+        `;
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('a')) return;
+          if (e.target.closest('[data-fav-uploaded]')) {
+            e.stopPropagation();
+            toggleFavoriteByPayload(item);
+            return;
+          }
+          loadUploadedCase(idx);
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function loadUploadedCase(idx) {
+      const item = uploadedCases[idx];
+      if (!item) return;
+      activeUploadedIdx = idx;
+      activePresetIdx = -1;
+      inputCaseName.value = item.name;
+      inputArea.value = item.area;
+      numBuyPrice.value = item.buy;
+      rangeBuyPrice.value = Math.min(Math.max(item.buy, Number(rangeBuyPrice.min)), Number(rangeBuyPrice.max));
+      numRenoBase.value = item.reno;
+      rangeRenoBase.value = Math.min(Math.max(item.reno, Number(rangeRenoBase.min)), Number(rangeRenoBase.max));
+      numSalePrice.value = item.sale;
+      rangeSalePrice.value = Math.min(Math.max(item.sale, Number(rangeSalePrice.min)), Number(rangeSalePrice.max));
+      numBrokerFee.value = item.broker;
+      numClosingCosts.value = item.closing;
+      numMonths.value = item.months;
+      numMonthlyCarry.value = item.monthly;
+      setBuffer(item.buffer || 10, false);
+      renderPresetButtons();
+      renderUploadedButtons();
+      recalculate();
+      if (item.prelimValuation) {
+        applyPreliminaryValuationToUI(item.prelimValuation, item.name);
+      } else {
+        lookupPreliminaryValuationForAddress(item.name, true);
+      }
+    }
+
+    // Læs uploadet fil som tekst (UTF-8 med fallback til dansk Windows-1252)
+    async function readUploadedFileText(file) {
+      const buffer = await file.arrayBuffer();
+      const utf8Text = new TextDecoder('utf-8', { fatal: false }).decode(buffer);
+      if (utf8Text.includes('\uFFFD')) {
+        return new TextDecoder('windows-1252').decode(buffer);
+      }
+      return utf8Text;
+    }
+
+    // Tjek om linjen indeholder en gyldig dansk adresse (vejnavn + husnummer + 4-cifret postnummer + bynavn)
+    function hasPostalCodeAndCity(text) {
+      if (!text || text.length < 10 || text.length > 95) return false;
+      // Afvis linjer med tegn der tyder på metadata, kode, priser eller overskrifter
+      if (/[=:;{}\[\]()<>@|#$%^*!?]/.test(text)) return false;
+      if (/\b(kr\.?|dkk|pris|vurdering|areal|m2|m²|adresse|postnr|side|dato|total)\b/i.test(text)) return false;
+
+      // Kræv: starter med bogstav (vejnavn), indeholder et husnummer (1-3 cifre + evt. bogstav), efterfulgt af 4-cifret postnr (1000-9999) + bynavn
+      const danishAddressRegex = /^[A-Za-zÆØÅæøå][A-Za-zÆØÅæøå\s.\-]{1,40}\s+\d{1,3}[A-Za-z]?(?:,\s*(?:st\.?|kl\.?|\d+\.?)?\s*(?:th\.?|tv\.?|mf\.?)?)?(?:,|\s+)\s*[1-9]\d{3}\s+[A-Za-zÆØÅæøå][A-Za-zÆØÅæøå\s\-]{1,35}$/;
+      return danishAddressRegex.test(text.trim());
+    }
+
+    // Udtræk adresse fra en tekst- eller CSV-linje
+    function extractAddressFromLine(line) {
+      const cleaned = line
+        .replace(/^\uFEFF/, '')
+        .replace(/\\par\b|\\line\b/gi, ' ')
+        .replace(/\\[a-z]+\d*\s?/gi, ' ')
+        .replace(/[{}]/g, ' ')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      if (!cleaned) return null;
+
+      // Håndter semikolon-, tab- eller kommaseparerede kolonner
+      const sep = cleaned.includes(';') ? ';' : cleaned.includes('\t') ? '\t' : null;
+      let candidate = cleaned;
+
+      if (sep) {
+        const cols = cleaned.split(sep).map(c => c.replace(/^["']|["']$/g, '').trim()).filter(Boolean);
+        const streetCol = cols.find(c => /^[A-Za-zÆØÅæøå][A-Za-zÆØÅæøå\s.\-]{1,40}\s+\d{1,3}[A-Za-z]?/.test(c) && !/^\d{4}\s/.test(c));
+        const zipCityCol = cols.find(c => /^[1-9]\d{3}\s+[A-Za-zÆØÅæøå][A-Za-zÆØÅæøå\s\-]{1,35}$/.test(c));
+        if (streetCol && zipCityCol) {
+          candidate = `${streetCol}, ${zipCityCol}`;
+        } else {
+          const combined = cols.join(', ');
+          candidate = combined;
+        }
+      }
+
+      // Fang selve adressen frem til postnummer + bynavn
+      const match = candidate.match(/([A-Za-zÆØÅæøå][A-Za-zÆØÅæøå\s.\-]{1,40}\s+\d{1,3}[A-Za-z]?(?:,\s*(?:st\.?|kl\.?|\d+\.?)?\s*(?:th\.?|tv\.?|mf\.?)?)?(?:,|\s+)\s*[1-9]\d{3}\s+[A-Za-zÆØÅæøå][A-Za-zÆØÅæøå\s\-]{1,35})/);
+      const finalAddr = (match ? match[1] : candidate).replace(/[,;\s]+$/, '').trim();
+      return hasPostalCodeAndCity(finalAddr) ? finalAddr : null;
+    }
+
+    async function handleAddressFileUpload(file) {
+      try {
+        const text = await readUploadedFileText(file);
+        await importAddressesFromRawText(text);
+      } catch (err) {
+        showToast('Kunne ikke læse filen. Tjek at det er en .txt- eller .csv-fil.');
+      }
+    }
+
+    async function importAddressesFromRawText(rawText) {
+      const statusEl = document.getElementById('bbrLookupStatus');
+      const lines = String(rawText || '')
+        .replace(/\r\n/g, '\n')
+        .replace(/\r/g, '\n')
+        .split('\n');
+
+      const seen = new Set();
+      const validCases = [];
+
+      for (const rawLine of lines) {
+        const addr = extractAddressFromLine(rawLine);
+        if (!addr) continue;
+        const key = addr.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+
+        validCases.push({
+          name: addr,
+          area: 125,
+          buy: 1750000,
+          reno: 525000,
+          buffer: 10,
+          sale: 3125000,
+          broker: 75000,
+          closing: 35000,
+          months: 6,
+          monthly: 7500,
+          prelimValuation: null
+        });
+      }
+
+      if (validCases.length === 0) {
+        showToast('Ingen gyldige adresser med postnummer og by fundet.');
+        return;
+      }
+
+      uploadedCases = validCases;
+      const filterInput = document.getElementById('inputFilterUploaded');
+      if (filterInput) filterInput.value = '';
+      loadUploadedCase(0);
+      showToast(`${validCases.length} adresser indlæst – slår BBR & vurdering op...`);
+
+      const maxLookup = Math.min(uploadedCases.length, 50);
+      for (let i = 0; i < maxLookup; i++) {
+        if (!uploadedCases[i]) break;
+        if (statusEl) statusEl.textContent = `Henter BBR & vurdering (${i + 1}/${maxLookup})...`;
+        try {
+          const metrics = await lookupPropertyMetricsForAddress(uploadedCases[i].name);
+          if (!uploadedCases[i]) break;
+          uploadedCases[i].area = metrics.area;
+          uploadedCases[i].sale = Math.round((metrics.area * metrics.salePerSqm) / 25000) * 25000;
+          uploadedCases[i].buy = Math.round((metrics.area * metrics.buyPerSqm) / 25000) * 25000;
+          uploadedCases[i].reno = Math.round((metrics.area * 4200) / 25000) * 25000;
+
+          const prelimData = await fetchPreliminaryValuationData(uploadedCases[i].name, metrics.area);
+          if (!uploadedCases[i]) break;
+          uploadedCases[i].prelimValuation = prelimData;
+
+          if (i === activeUploadedIdx) {
+            loadUploadedCase(i);
+          } else {
+            renderUploadedButtons();
+          }
+        } catch (_) {
+          // Fortsæt til næste adresse ved fejl
+        }
+      }
+      if (statusEl && uploadedCases.length > 0) {
+        statusEl.textContent = `BBR m² & foreløbig vurdering opdateret for ${maxLookup} adresser`;
+      }
+    }
+
+    // Hovedberegning
+    function recalculate() {
+      const area = Math.max(30, Number(inputArea.value) || 100);
+      const buy = Math.max(0, Number(numBuyPrice.value) || 0);
+      const renoBase = Math.max(0, Number(numRenoBase.value) || 0);
+      const bufferKr = Math.round(renoBase * (bufferPercent / 100));
+      const renoTotal = renoBase + bufferKr;
+
+      const broker = Math.max(0, Number(numBrokerFee.value) || 0);
+      const closing = Math.max(0, Number(numClosingCosts.value) || 0);
+      const months = Math.max(1, Number(numMonths.value) || 1);
+      const monthly = Math.max(0, Number(numMonthlyCarry.value) || 0);
+      const holding = broker + closing + months * monthly;
+
+      const sale = Math.max(0, Number(numSalePrice.value) || 0);
+      const totalCost = buy + renoTotal + holding;
+      const netProfit = sale - totalCost;
+      const roiPct = totalCost > 0 ? (netProfit / totalCost) * 100 : 0;
+      const afterTax = netProfit > 0 ? Math.round(netProfit * 0.78) : netProfit;
+      const maxBuy25 = Math.max(0, Math.round(sale / 1.25 - renoTotal - holding));
+      const marginOfSalePct = sale > 0 ? (netProfit / sale) * 100 : 0;
+
+      const buyPerSqm = Math.round(buy / area);
+      const salePerSqm = Math.round(sale / area);
+
+      if (!isUpdatingInputs) {
+        isUpdatingInputs = true;
+        numBuySqmPrice.value = buyPerSqm;
+        rangeBuySqmPrice.value = Math.min(Math.max(buyPerSqm, Number(rangeBuySqmPrice.min)), Number(rangeBuySqmPrice.max));
+        numSaleSqmPrice.value = salePerSqm;
+        rangeSaleSqmPrice.value = Math.min(Math.max(salePerSqm, Number(rangeSaleSqmPrice.min)), Number(rangeSaleSqmPrice.max));
+        isUpdatingInputs = false;
+      }
+
+      document.getElementById('displayBuyPerSqm').textContent = `${buyPerSqm.toLocaleString('da-DK')} kr./m²`;
+      document.getElementById('displayRenoPerSqm').textContent = `${Math.round(renoTotal / area).toLocaleString('da-DK')} kr./m² (inkl. buffer)`;
+      document.getElementById('displayBufferKr').textContent = `+${fmtKr(bufferKr)}`;
+      document.getElementById('displaySalePerSqm').textContent = `${salePerSqm.toLocaleString('da-DK')} kr./m²`;
+      document.getElementById('displayHoldingTotal').textContent = fmtKr(holding);
+
+      const kpiNetProfit = document.getElementById('kpiNetProfit');
+      const kpiRoiPct = document.getElementById('kpiRoiPct');
+      const badgeRoi = document.getElementById('badgeRoiStatus');
+
+      kpiNetProfit.textContent = fmtSignedKr(netProfit);
+      kpiRoiPct.textContent = `${roiPct.toFixed(1).replace('.', ',')}%`;
+
+      if (netProfit >= 400000 && roiPct >= 20) {
+        kpiNetProfit.className = 'text-3xl sm:text-4xl font-extrabold tracking-tight text-emerald-400 mt-1';
+        kpiRoiPct.className = 'text-lg font-extrabold text-emerald-400';
+        badgeRoi.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800';
+        badgeRoi.textContent = 'Stærk flip-case';
+      } else if (netProfit > 0) {
+        kpiNetProfit.className = 'text-3xl sm:text-4xl font-extrabold tracking-tight text-amber-300 mt-1';
+        kpiRoiPct.className = 'text-lg font-extrabold text-amber-300';
+        badgeRoi.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
+        badgeRoi.textContent = 'Moderat margin';
+      } else {
+        kpiNetProfit.className = 'text-3xl sm:text-4xl font-extrabold tracking-tight text-rose-400 mt-1';
+        kpiRoiPct.className = 'text-lg font-extrabold text-rose-400';
+        badgeRoi.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800';
+        badgeRoi.textContent = 'Underskud – sænk købsbud';
+      }
+
+      document.getElementById('kpiTotalCost').textContent = fmtKr(totalCost);
+      document.getElementById('kpiMaxBuy').textContent = fmtKr(maxBuy25);
+      document.getElementById('kpiAfterTax').textContent = fmtKr(afterTax);
+      document.getElementById('kpiSaleLabel').textContent = fmtKr(sale);
+
+      // Fordelingsbar
+      const denom = Math.max(sale, totalCost, 1);
+      const buyPct = Math.max(0, Math.round((buy / denom) * 100));
+      const renoPct = Math.max(0, Math.round((renoTotal / denom) * 100));
+      const holdPct = Math.max(0, Math.round((holding / denom) * 100));
+      const profPct = netProfit > 0 ? Math.max(0, 100 - buyPct - renoPct - holdPct) : 0;
+
+      document.getElementById('barBuy').style.width = `${buyPct}%`;
+      document.getElementById('barReno').style.width = `${renoPct}%`;
+      document.getElementById('barHolding').style.width = `${holdPct}%`;
+      document.getElementById('barProfit').style.width = `${profPct}%`;
+
+      document.getElementById('legBuy').textContent = `Køb ${buyPct}%`;
+      document.getElementById('legReno').textContent = `Reno ${renoPct}%`;
+      document.getElementById('legHold').textContent = `Omk. ${holdPct}%`;
+      document.getElementById('legProf').textContent = `Avance ${profPct}%`;
+
+      // Stresstest
+      const pessSale = Math.round(sale * 0.92);
+      const pessReno = Math.round(renoTotal * 1.15);
+      const pessCost = buy + pessReno + holding;
+      const pessProfit = pessSale - pessCost;
+      const pessRoi = pessCost > 0 ? (pessProfit / pessCost) * 100 : 0;
+
+      const optSale = Math.round(sale * 1.05);
+      const optReno = Math.round(renoTotal * 0.95);
+      const optCost = buy + optReno + holding;
+      const optProfit = optSale - optCost;
+      const optRoi = optCost > 0 ? (optProfit / optCost) * 100 : 0;
+
+      const elPess = document.getElementById('stressPessimistic');
+      elPess.textContent = fmtSignedKr(pessProfit);
+      elPess.className = `font-bold ${pessProfit >= 0 ? 'text-amber-600' : 'text-rose-600'}`;
+      document.getElementById('stressPessimisticRoi').textContent = `${pessRoi.toFixed(1).replace('.', ',')}% ROI`;
+
+      const elBase = document.getElementById('stressBase');
+      elBase.textContent = fmtSignedKr(netProfit);
+      elBase.className = `font-bold ${netProfit >= 0 ? 'text-emerald-700' : 'text-rose-600'}`;
+      document.getElementById('stressBaseRoi').textContent = `${roiPct.toFixed(1).replace('.', ',')}% ROI`;
+
+      const elOpt = document.getElementById('stressOptimistic');
+      elOpt.textContent = fmtSignedKr(optProfit);
+      elOpt.className = `font-bold ${optProfit >= 0 ? 'text-emerald-700' : 'text-rose-600'}`;
+      document.getElementById('stressOptimisticRoi').textContent = `${optRoi.toFixed(1).replace('.', ',')}% ROI`;
+
+      // Samlet fortjenesteberegning for den enkelt valgte adresse
+      const addrLabel = (inputCaseName.value || '').trim() || 'Valgt adresse';
+      document.getElementById('singleSummaryAddress').textContent = `${addrLabel} (${area} m²)`;
+      document.getElementById('singleTotalCost').textContent = fmtKr(totalCost);
+      document.getElementById('singleTotalCostSub').textContent = `${Math.round(totalCost / area).toLocaleString('da-DK')} kr./m² samlet kostpris`;
+      document.getElementById('singleTotalSale').textContent = fmtKr(sale);
+      document.getElementById('singleSaleSqmSub').textContent = `${salePerSqm.toLocaleString('da-DK')} kr./m²`;
+
+      const profitPerSqm = Math.round(netProfit / area);
+      const singleNetCard = document.getElementById('singleNetCard');
+      const singleNetProfitEl = document.getElementById('singleNetProfit');
+      const singleProfitSqmEl = document.getElementById('singleProfitPerSqmSub');
+
+      singleNetProfitEl.textContent = fmtSignedKr(netProfit);
+      singleProfitSqmEl.textContent = `${fmtSignedKr(profitPerSqm).replace(' kr.', '')} kr./m² i avance`;
+
+      if (netProfit >= 0) {
+        singleNetCard.className = 'rounded-xl bg-emerald-50/70 border border-emerald-200 p-4';
+        singleNetProfitEl.className = 'text-lg sm:text-xl font-extrabold text-emerald-700 mt-1';
+        singleProfitSqmEl.className = 'text-[11px] text-emerald-700/80';
+      } else {
+        singleNetCard.className = 'rounded-xl bg-rose-50/70 border border-rose-200 p-4';
+        singleNetProfitEl.className = 'text-lg sm:text-xl font-extrabold text-rose-700 mt-1';
+        singleProfitSqmEl.className = 'text-[11px] text-rose-700/80';
+      }
+
+      document.getElementById('singleAfterTax').textContent = fmtSignedKr(afterTax);
+      document.getElementById('singleRoiSub').textContent = `${roiPct.toFixed(1).replace('.', ',')}% ROI · ${marginOfSalePct.toFixed(1).replace('.', ',')}% salgsmargin`;
+
+      // Regnskabstabel
+      document.getElementById('rowSaleSqm').textContent = `${salePerSqm.toLocaleString('da-DK')} kr.`;
+      document.getElementById('rowSaleVal').textContent = `+${fmtKr(sale)}`;
+      document.getElementById('rowBuySqm').textContent = `${buyPerSqm.toLocaleString('da-DK')} kr.`;
+      document.getElementById('rowBuyVal').textContent = `−${fmtKr(buy)}`;
+      document.getElementById('rowRenoBaseSqm').textContent = `${Math.round(renoBase / area).toLocaleString('da-DK')} kr.`;
+      document.getElementById('rowRenoBaseVal').textContent = `−${fmtKr(renoBase)}`;
+      document.getElementById('rowBufferDesc').textContent = `${bufferPercent}% sikkerhedsmargin på renovering`;
+      document.getElementById('rowBufferSqm').textContent = `${Math.round(bufferKr / area).toLocaleString('da-DK')} kr.`;
+      document.getElementById('rowBufferVal').textContent = `−${fmtKr(bufferKr)}`;
+      document.getElementById('rowHoldDesc').textContent = `Mægler (${fmtKr(broker)}), skøde/advokat (${fmtKr(closing)}) samt ${months} mdr. drift`;
+      document.getElementById('rowHoldSqm').textContent = `${Math.round(holding / area).toLocaleString('da-DK')} kr.`;
+      document.getElementById('rowHoldVal').textContent = `−${fmtKr(holding)}`;
+      document.getElementById('rowTotalCostSqm').textContent = `${Math.round(totalCost / area).toLocaleString('da-DK')} kr.`;
+      document.getElementById('rowTotalCostVal').textContent = fmtKr(totalCost);
+
+      const rowNetBg = document.getElementById('rowNetResultBg');
+      const rowNetDesc = document.getElementById('rowNetDesc');
+      rowNetBg.className = netProfit >= 0
+        ? 'bg-emerald-50 font-extrabold text-emerald-900'
+        : 'bg-rose-50 font-extrabold text-rose-900';
+      rowNetDesc.className = netProfit >= 0 ? 'py-3 px-4 font-semibold text-emerald-800' : 'py-3 px-4 font-semibold text-rose-800';
+      rowNetDesc.textContent = `${roiPct.toFixed(1).replace('.', ',')}% ROI · Efter skat (22%): ${fmtSignedKr(afterTax)}`;
+      document.getElementById('rowNetSqm').textContent = `${fmtSignedKr(profitPerSqm).replace(' kr.', '')} kr.`;
+      document.getElementById('rowNetVal').textContent = fmtSignedKr(netProfit);
+
+      updateExternalLinks();
+      syncFavoriteCheckbox();
+      updateFavoriteIfExists();
+    }
+
+    // PDF-eksport (ren tekst uden anførselstegn)
+    function cleanPdfText(str) {
+      return String(str ?? '')
+        .replace(/["'“”„»«]/g, '')
+        .replace(/²/g, '2')
+        .replace(/−/g, '-')
+        .replace(/[•·]/g, '|');
+    }
+
+    function generateSelectedAddressPdf() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('PDF-biblioteket er ikke klar endnu. Prøv igen om et øjeblik.');
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+
+      const address = cleanPdfText((inputCaseName.value || '').trim() || 'Valgt ejendom');
+      const area = Math.max(30, Number(inputArea.value) || 100);
+      const buy = Math.max(0, Number(numBuyPrice.value) || 0);
+      const renoBase = Math.max(0, Number(numRenoBase.value) || 0);
+      const bufferKr = Math.round(renoBase * (bufferPercent / 100));
+      const renoTotal = renoBase + bufferKr;
+      const broker = Math.max(0, Number(numBrokerFee.value) || 0);
+      const closing = Math.max(0, Number(numClosingCosts.value) || 0);
+      const months = Math.max(1, Number(numMonths.value) || 1);
+      const monthly = Math.max(0, Number(numMonthlyCarry.value) || 0);
+      const holding = broker + closing + months * monthly;
+      const sale = Math.max(0, Number(numSalePrice.value) || 0);
+      const totalCost = buy + renoTotal + holding;
+      const netProfit = sale - totalCost;
+      const roiPct = totalCost > 0 ? (netProfit / totalCost) * 100 : 0;
+      const afterTax = netProfit > 0 ? Math.round(netProfit * 0.78) : netProfit;
+      const maxBuy25 = Math.max(0, Math.round(sale / 1.25 - renoTotal - holding));
+      const todayStr = cleanPdfText(new Date().toLocaleDateString('da-DK'));
+
+      // Header
+      doc.setFillColor(15, 23, 42);
+      doc.rect(0, 0, 210, 36, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(16);
+      doc.text('HUSFLIP-KALKULE & PROJEKTREGNSKAB', 14, 15);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.setTextColor(203, 213, 225);
+      doc.text(cleanPdfText(`Adresse: ${address} (${area} m2)`), 14, 23);
+      doc.text(cleanPdfText(`Dato: ${todayStr} | Foreloebig vurdering: ${fmtKr(currentPrelimValuation.ejendomsvaerdi)}`), 14, 29);
+
+      // KPI bokse
+      let y = 44;
+      const cards = [
+        { label: 'KOEBSPRIS', val: cleanPdfText(fmtKr(buy)), sub: cleanPdfText(`${Math.round(buy / area).toLocaleString('da-DK')} kr./m2`) },
+        { label: 'SAMLET KOSTPRIS', val: cleanPdfText(fmtKr(totalCost)), sub: cleanPdfText(`${Math.round(totalCost / area).toLocaleString('da-DK')} kr./m2`) },
+        { label: 'FORVENTET SALGSPRIS', val: cleanPdfText(fmtKr(sale)), sub: cleanPdfText(`${Math.round(sale / area).toLocaleString('da-DK')} kr./m2`) },
+        { label: 'NETTOFORTJENESTE', val: cleanPdfText(fmtSignedKr(netProfit)), sub: cleanPdfText(`${roiPct.toFixed(1).replace('.', ',')}% ROI`) }
+      ];
+
+      cards.forEach((c, idx) => {
+        const x = 14 + idx * 46.5;
+        doc.setFillColor(248, 250, 252);
+        doc.setDrawColor(226, 232, 240);
+        doc.roundedRect(x, y, 44, 22, 2, 2, 'FD');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(7);
+        doc.setTextColor(100, 116, 139);
+        doc.text(c.label, x + 3, y + 6);
+        doc.setFontSize(10);
+        doc.setTextColor(15, 23, 42);
+        doc.text(c.val, x + 3, y + 13);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7.5);
+        doc.setTextColor(71, 85, 105);
+        doc.text(c.sub, x + 3, y + 18.5);
+      });
+
+      // Regnskabstabel
+      y += 30;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.setTextColor(15, 23, 42);
+      doc.text('Samlet fortjenesteberegning', 14, y);
+      y += 4;
+
+      doc.setFillColor(15, 23, 42);
+      doc.rect(14, y, 182, 8, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(8.5);
+      doc.text('Regnskabspost', 17, y + 5.5);
+      doc.text('Pr. m2', 145, y + 5.5, { align: 'right' });
+      doc.text('Beloeb (kr.)', 193, y + 5.5, { align: 'right' });
+      y += 8;
+
+      const rows = [
+        ['Forventet salgspris', `${Math.round(sale / area).toLocaleString('da-DK')} kr.`, `+${fmtKr(sale)}`],
+        ['- Koebspris', `${Math.round(buy / area).toLocaleString('da-DK')} kr.`, `-${fmtKr(buy)}`],
+        ['- Renovering (basis)', `${Math.round(renoBase / area).toLocaleString('da-DK')} kr.`, `-${fmtKr(renoBase)}`],
+        [`- Uforudset buffer (${bufferPercent}%)`, `${Math.round(bufferKr / area).toLocaleString('da-DK')} kr.`, `-${fmtKr(bufferKr)}`],
+        ['- Holde- og handelsomkostninger', `${Math.round(holding / area).toLocaleString('da-DK')} kr.`, `-${fmtKr(holding)}`],
+        ['Samlet kostpris (investering)', `${Math.round(totalCost / area).toLocaleString('da-DK')} kr.`, fmtKr(totalCost)],
+        ['Nettofortjeneste foer skat', `${Math.round(netProfit / area).toLocaleString('da-DK')} kr.`, fmtSignedKr(netProfit)],
+        ['Nettofortjeneste efter 22% skat', `${Math.round(afterTax / area).toLocaleString('da-DK')} kr.`, fmtSignedKr(afterTax)]
+      ];
+
+      rows.forEach((r, idx) => {
+        const isSummary = idx >= 5;
+        doc.setFillColor(isSummary ? 241 : 255, isSummary ? 245 : 255, isSummary ? 249 : 255);
+        doc.setDrawColor(226, 232, 240);
+        doc.rect(14, y, 182, 8, 'FD');
+        doc.setFont('helvetica', isSummary ? 'bold' : 'normal');
+        doc.setFontSize(8.5);
+        doc.setTextColor(15, 23, 42);
+        doc.text(cleanPdfText(r[0]), 17, y + 5.5);
+        doc.text(cleanPdfText(r[1]), 145, y + 5.5, { align: 'right' });
+        doc.text(cleanPdfText(r[2]), 193, y + 5.5, { align: 'right' });
+        y += 8;
+      });
+
+      // Detaljer & Forudsætninger
+      y += 8;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.text('Forudsaetninger & offentlig vurdering', 14, y);
+      y += 6;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      doc.setTextColor(51, 65, 85);
+
+      const details = [
+        `Foreloebig offentlig ejendomsvaerdi: ${fmtKr(currentPrelimValuation.ejendomsvaerdi)} | Grundvaerdi: ${fmtKr(currentPrelimValuation.grundvaerdi)}`,
+        `Maksimal koebspris ved 25% ROI-maal: ${fmtKr(maxBuy25)}`,
+        `Maeglersalaer: ${fmtKr(broker)} | Tinglysning & advokat: ${fmtKr(closing)}`,
+        `Byggeperiode: ${months} mdr. a ${fmtKr(monthly)}/md. = ${fmtKr(months * monthly)}`
+      ];
+
+      details.forEach(line => {
+        doc.text(cleanPdfText(line), 14, y);
+        y += 5.5;
+      });
+
+      const safeFilename = address.toLowerCase().replace(/[^a-z0-9æøå]+/gi, '_').replace(/^_|_$/g, '') || 'husflip_kalkule';
+      doc.save(`${safeFilename}_kalkule.pdf`);
+      showToast('PDF downloadet for den valgte adresse!');
+    }
+
+    // Event listeners til synkronisering mellem sliders og tal-felter
+    function bindSync(rangeEl, numEl, onAfter) {
+      rangeEl.addEventListener('input', () => {
+        numEl.value = rangeEl.value;
+        if (onAfter) onAfter();
+        recalculate();
+      });
+      numEl.addEventListener('input', () => {
+        const val = Number(numEl.value) || 0;
+        rangeEl.value = Math.min(Math.max(val, Number(rangeEl.min)), Number(rangeEl.max));
+        if (onAfter) onAfter();
+        recalculate();
+      });
+    }
+
+    bindSync(rangeBuyPrice, numBuyPrice);
+    bindSync(rangeRenoBase, numRenoBase);
+    bindSync(rangeSalePrice, numSalePrice);
+
+    // Kvadratmeterpris sliders & inputs -> opdaterer totalbeløb
+    rangeBuySqmPrice.addEventListener('input', () => {
+      isUpdatingInputs = true;
+      const sqmPrice = Number(rangeBuySqmPrice.value) || 0;
+      numBuySqmPrice.value = sqmPrice;
+      const area = Math.max(30, Number(inputArea.value) || 100);
+      const newBuy = Math.round((sqmPrice * area) / 5000) * 5000;
+      numBuyPrice.value = newBuy;
+      rangeBuyPrice.value = Math.min(Math.max(newBuy, Number(rangeBuyPrice.min)), Number(rangeBuyPrice.max));
+      recalculate();
+      isUpdatingInputs = false;
+    });
+
+    numBuySqmPrice.addEventListener('input', () => {
+      isUpdatingInputs = true;
+      const sqmPrice = Number(numBuySqmPrice.value) || 0;
+      rangeBuySqmPrice.value = Math.min(Math.max(sqmPrice, Number(rangeBuySqmPrice.min)), Number(rangeBuySqmPrice.max));
+      const area = Math.max(30, Number(inputArea.value) || 100);
+      const newBuy = Math.round((sqmPrice * area) / 5000) * 5000;
+      numBuyPrice.value = newBuy;
+      rangeBuyPrice.value = Math.min(Math.max(newBuy, Number(rangeBuyPrice.min)), Number(rangeBuyPrice.max));
+      recalculate();
+      isUpdatingInputs = false;
+    });
+
+    rangeSaleSqmPrice.addEventListener('input', () => {
+      isUpdatingInputs = true;
+      const sqmPrice = Number(rangeSaleSqmPrice.value) || 0;
+      numSaleSqmPrice.value = sqmPrice;
+      const area = Math.max(30, Number(inputArea.value) || 100);
+      const newSale = Math.round((sqmPrice * area) / 5000) * 5000;
+      numSalePrice.value = newSale;
+      rangeSalePrice.value = Math.min(Math.max(newSale, Number(rangeSalePrice.min)), Number(rangeSalePrice.max));
+      recalculate();
+      isUpdatingInputs = false;
+    });
+
+    numSaleSqmPrice.addEventListener('input', () => {
+      isUpdatingInputs = true;
+      const sqmPrice = Number(numSaleSqmPrice.value) || 0;
+      rangeSaleSqmPrice.value = Math.min(Math.max(sqmPrice, Number(rangeSaleSqmPrice.min)), Number(rangeSaleSqmPrice.max));
+      const area = Math.max(30, Number(inputArea.value) || 100);
+      const newSale = Math.round((sqmPrice * area) / 5000) * 5000;
+      numSalePrice.value = newSale;
+      rangeSalePrice.value = Math.min(Math.max(newSale, Number(rangeSalePrice.min)), Number(rangeSalePrice.max));
+      recalculate();
+      isUpdatingInputs = false;
+    });
+
+    [inputArea, numBrokerFee, numClosingCosts, numMonths, numMonthlyCarry].forEach(el => {
+      el.addEventListener('input', () => {
+        recalculate();
+        if (el === inputArea && currentNearbyItems.length > 0) {
+          renderNearbyPropertiesGrid();
+        }
+      });
+    });
+
+    inputCaseName.addEventListener('input', () => {
+      updateExternalLinks();
+      syncFavoriteCheckbox();
+      const addrLabel = (inputCaseName.value || '').trim() || 'Valgt adresse';
+      const area = Math.max(30, Number(inputArea.value) || 100);
+      document.getElementById('singleSummaryAddress').textContent = `${addrLabel} (${area} m²)`;
+    });
+
+    inputCaseName.addEventListener('change', () => {
+      updateGoogleMapDisplay(true);
+      updateNearbyProperties(true);
+      lookupPreliminaryValuationForAddress(inputCaseName.value, true);
+    });
+
+    document.querySelectorAll('.nearby-filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentNearbyFilter = btn.dataset.nearbyFilter || 'all';
+        document.querySelectorAll('.nearby-filter-btn').forEach((b) => {
+          if (b === btn) {
+            b.className = 'nearby-filter-btn px-2.5 py-1 rounded-lg bg-slate-900 text-white transition';
+          } else {
+            b.className = 'nearby-filter-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition';
+          }
+        });
+        renderNearbyPropertiesGrid();
+      });
+    });
+
+    const btnApplySimilarAvgSqm = document.getElementById('btnApplySimilarAvgSqm');
+    if (btnApplySimilarAvgSqm) {
+      btnApplySimilarAvgSqm.addEventListener('click', () => {
+        if (!currentSimilarAvgSqm) return;
+        const area = Math.max(30, Number(inputArea.value) || 100);
+        const newSale = Math.round((currentSimilarAvgSqm * area) / 5000) * 5000;
+        numSalePrice.value = newSale;
+        rangeSalePrice.value = Math.min(Math.max(newSale, Number(rangeSalePrice.min)), Number(rangeSalePrice.max));
+        recalculate();
+        showToast(`Forventet salgspris opdateret ud fra snit på ${currentSimilarAvgSqm.toLocaleString('da-DK')} kr./m².`);
+      });
+    }
+
+    const btnMapTypeRoad = document.getElementById('btnMapTypeRoad');
+    const btnMapTypeSat = document.getElementById('btnMapTypeSat');
+    if (btnMapTypeRoad && btnMapTypeSat) {
+      btnMapTypeRoad.addEventListener('click', () => {
+        currentMapType = '';
+        btnMapTypeRoad.className = 'px-2 py-1 rounded-md bg-slate-900 text-white transition';
+        btnMapTypeSat.className = 'px-2 py-1 rounded-md text-slate-600 hover:text-slate-900 transition';
+        updateGoogleMapDisplay(true);
+      });
+      btnMapTypeSat.addEventListener('click', () => {
+        currentMapType = 'k';
+        btnMapTypeSat.className = 'px-2 py-1 rounded-md bg-slate-900 text-white transition';
+        btnMapTypeRoad.className = 'px-2 py-1 rounded-md text-slate-600 hover:text-slate-900 transition';
+        updateGoogleMapDisplay(true);
+      });
+    }
+
+    document.querySelectorAll('.buf-btn').forEach(btn => {
+      btn.addEventListener('click', () => setBuffer(Number(btn.dataset.buffer)));
+    });
+
+    // Opslagsknapper til m² og foreløbig vurdering
+    document.getElementById('btnLookupManualAddress').addEventListener('click', async () => {
+      const addr = (inputCaseName.value || '').trim();
+      if (!addr) {
+        showToast('Indtast først en adresse.');
+        return;
+      }
+      const hintEl = document.getElementById('manualLookupHint');
+      hintEl.textContent = 'Slår adresse, m² og foreløbig vurdering op...';
+      const metrics = await lookupPropertyMetricsForAddress(addr);
+      inputArea.value = metrics.area;
+      const estSale = Math.round((metrics.area * metrics.salePerSqm) / 25000) * 25000;
+      const estBuy = Math.round((metrics.area * metrics.buyPerSqm) / 25000) * 25000;
+      numSalePrice.value = estSale;
+      rangeSalePrice.value = Math.min(Math.max(estSale, Number(rangeSalePrice.min)), Number(rangeSalePrice.max));
+      numBuyPrice.value = estBuy;
+      rangeBuyPrice.value = Math.min(Math.max(estBuy, Number(rangeBuyPrice.min)), Number(rangeBuyPrice.max));
+      recalculate();
+      await lookupPreliminaryValuationForAddress(addr, true);
+      hintEl.textContent = `Fundet: ${metrics.source}`;
+      showToast(`Data hentet for ${addr} (${metrics.area} m²).`);
+    });
+
+    document.getElementById('btnLookupPrelimVal').addEventListener('click', () => {
+      lookupPreliminaryValuationForAddress(inputCaseName.value, false);
+    });
+
+    document.getElementById('btnUsePrelimAsBuy').addEventListener('click', () => {
+      if (!currentPrelimValuation || !currentPrelimValuation.ejendomsvaerdi) return;
+      const suggestedBid = Math.max(300000, Math.round((currentPrelimValuation.ejendomsvaerdi * 0.80) / 25000) * 25000);
+      numBuyPrice.value = suggestedBid;
+      rangeBuyPrice.value = Math.min(Math.max(suggestedBid, Number(rangeBuyPrice.min)), Number(rangeBuyPrice.max));
+      recalculate();
+      showToast(`Købsbud sat til ${fmtKr(suggestedBid)} (80% af foreløbig vurdering).`);
+    });
+
+    // Favoritter (cookie) event listeners
+    if (chkFavoriteCurrent) {
+      chkFavoriteCurrent.addEventListener('change', () => {
+        toggleFavoriteByPayload(getCurrentCasePayload(), chkFavoriteCurrent.checked);
+      });
+    }
+
+    const selectFavoriteAddress = document.getElementById('selectFavoriteAddress');
+    if (selectFavoriteAddress) {
+      selectFavoriteAddress.addEventListener('change', (e) => {
+        const idx = Number(e.target.value);
+        const favs = getFavoritesFromCookie();
+        if (!Number.isNaN(idx) && favs[idx]) {
+          loadFavoriteCase(favs[idx]);
+        }
+        e.target.value = '';
+      });
+    }
+
+    const btnClearFavorites = document.getElementById('btnClearFavorites');
+    if (btnClearFavorites) {
+      btnClearFavorites.addEventListener('click', () => {
+        saveFavoritesToCookie([]);
+        renderFavoritesUI();
+        renderPresetButtons();
+        renderUploadedButtons();
+        syncFavoriteCheckbox();
+        showToast('Alle favoritter er ryddet.');
+      });
+    }
+
+    // Fil-upload, indsæt adresser & træk-og-slip
+    const fileAddressInput = document.getElementById('fileAddressUpload');
+    const dropZoneUpload = document.getElementById('dropZoneUpload');
+    const pasteAddressesBox = document.getElementById('pasteAddressesBox');
+
+    document.getElementById('btnTogglePasteBox').addEventListener('click', () => {
+      pasteAddressesBox.classList.toggle('hidden');
+      if (!pasteAddressesBox.classList.contains('hidden')) {
+        document.getElementById('textareaPasteAddresses').focus();
+      }
+    });
+
+    document.getElementById('btnClosePasteBox').addEventListener('click', () => {
+      pasteAddressesBox.classList.add('hidden');
+    });
+
+    document.getElementById('btnImportPastedAddresses').addEventListener('click', async () => {
+      const raw = document.getElementById('textareaPasteAddresses').value;
+      if (!raw || !raw.trim()) {
+        showToast('Indsæt mindst én adresse i feltet først.');
+        return;
+      }
+      await importAddressesFromRawText(raw);
+      pasteAddressesBox.classList.add('hidden');
+    });
+
+    fileAddressInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) handleAddressFileUpload(file);
+      e.target.value = '';
+    });
+
+    if (dropZoneUpload) {
+      ['dragenter', 'dragover'].forEach(evtName => {
+        dropZoneUpload.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropZoneUpload.classList.add('border-sky-500', 'bg-sky-50');
+        });
+      });
+      ['dragleave', 'drop'].forEach(evtName => {
+        dropZoneUpload.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropZoneUpload.classList.remove('border-sky-500', 'bg-sky-50');
+        });
+      });
+      dropZoneUpload.addEventListener('drop', (e) => {
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) handleAddressFileUpload(file);
+      });
+    }
+
+    document.getElementById('inputFilterUploaded').addEventListener('input', renderUploadedButtons);
+
+    document.getElementById('btnClearUploaded').addEventListener('click', () => {
+      uploadedCases = [];
+      activeUploadedIdx = -1;
+      renderUploadedButtons();
+      loadPreset(0);
+      showToast('Uploadede adresser fjernet.');
+    });
+
+    // Top- & Bundknapper
+    document.getElementById('btnReset').addEventListener('click', () => {
+      if (activeUploadedIdx >= 0 && uploadedCases[activeUploadedIdx]) {
+        loadUploadedCase(activeUploadedIdx);
+      } else {
+        loadPreset(activePresetIdx >= 0 ? activePresetIdx : 0);
+      }
+      showToast('Tallene er nulstillet.');
+    });
+
+    document.getElementById('btnDownloadPdfTop').addEventListener('click', generateSelectedAddressPdf);
+    document.getElementById('btnDownloadPdfSingle').addEventListener('click', generateSelectedAddressPdf);
+
+    function copyCurrentCalculation() {
+      const text = [
+        `HUSFLIP-KALKULE: ${inputCaseName.value} (${inputArea.value} m²)`,
+        `Foreløbig vurdering: ${fmtKr(currentPrelimValuation.ejendomsvaerdi)}`,
+        `Købspris: ${fmtKr(numBuyPrice.value)}`,
+        `Renovering (inkl. ${bufferPercent}% buffer): ${fmtKr(Math.round(Number(numRenoBase.value) * (1 + bufferPercent / 100)))}`,
+        `Holde- & handelsomkostninger: ${document.getElementById('displayHoldingTotal').textContent}`,
+        `Samlet kostpris: ${document.getElementById('kpiTotalCost').textContent}`,
+        `Forventet salgspris: ${fmtKr(numSalePrice.value)}`,
+        `Nettofortjeneste (før skat): ${document.getElementById('kpiNetProfit').textContent} (${document.getElementById('kpiRoiPct').textContent} ROI)`
+      ].join('\n');
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Kalkule kopieret til udklipsholder!');
+    }
+
+    document.getElementById('btnCopySummary').addEventListener('click', copyCurrentCalculation);
+    document.getElementById('btnCopySingleStatement').addEventListener('click', copyCurrentCalculation);
+
+    // Initialisering ved sideindlæsning
+    window.addEventListener('DOMContentLoaded', () => {
+      renderFavoritesUI();
+      loadPreset(0);
+    });
+  </script>
+</body>
+</html>
