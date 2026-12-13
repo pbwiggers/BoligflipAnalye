@@ -567,9 +567,6 @@
             <button type="button" data-nearby-filter="sale" class="nearby-filter-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">Til salg</button>
             <button type="button" data-nearby-filter="sold" class="nearby-filter-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">Solgt (seneste år)</button>
           </div>
-          <a id="linkNearbyBoligsidenAll" href="https://www.boligsiden.dk/tilsalg?adresse=Drej%C3%B8gade%2021%2C%205000%20Odense%20C" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-semibold transition">
-            Søg alle på Boligsiden ↗
-          </a>
         </div>
       </div>
 
@@ -938,23 +935,23 @@
     }
 
     function buildPropertySlugFromDawa(dawaItem, fallbackLabel) {
-      const baseSlug = slugifyDanishAddress(fallbackLabel);
-      if (dawaItem && dawaItem.id) {
-        return `${baseSlug}-${dawaItem.id}`;
-      }
-      return baseSlug;
+      return slugifyDanishAddress(fallbackLabel);
     }
 
     function buildExternalPropertyListingUrl(item) {
-      const addr = typeof item === 'string' ? item : (item && item.address) || '';
-      const slug = (item && item.boligsidenSlug) || slugifyDanishAddress(addr);
-      return `https://www.boligsiden.dk/adresse/${slug}`;
+      return buildExternalDingeoUrl(item);
     }
 
     function buildExternalBoligaUrl(item) {
-      const addr = typeof item === 'string' ? item : (item && item.address) || '';
-      const slug = (item && item.boligaSlug) || slugifyDanishAddress(addr);
-      return `https://www.boliga.dk/adresse/${slug}`;
+      return buildExternalDingeoUrl(item);
+    }
+
+    function slugifyDingeoPart(part) {
+      return String(part || '')
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9æøå]+/g, '-')
+        .replace(/^-+|-+$/g, '');
     }
 
     function buildExternalDingeoUrl(item) {
@@ -962,10 +959,11 @@
       const clean = addr.trim();
       const match = clean.match(/^(.+?),\s*(\d{4})\s+(.+)$/);
       if (match) {
-        const streetSlug = slugifyDanishAddress(match[1]);
+        const streetPart = match[1].split(',')[0].trim();
+        const streetSlug = encodeURIComponent(slugifyDingeoPart(streetPart));
         const zip = match[2];
-        const citySlug = slugifyDanishAddress(match[3]);
-        return `https://www.dingeo.dk/adresse/${zip}-${citySlug}/${streetSlug}`;
+        const citySlug = encodeURIComponent(slugifyDingeoPart(match[3]));
+        return `https://www.dingeo.dk/adresse/${zip}-${citySlug}/${streetSlug}/`;
       }
       return `https://www.dingeo.dk/soeg?q=${encodeURIComponent(clean)}`;
     }
@@ -1301,14 +1299,12 @@
 
       filtered.forEach((item) => {
         const isForSale = item.status === 'sale';
-        const externalUrl = buildExternalPropertyListingUrl(item);
-        const boligaUrl = buildExternalBoligaUrl(item);
         const dingeoUrl = buildExternalDingeoUrl(item);
         const areaDiff = Math.abs(item.area - selectedArea);
         const isSimilarSize = areaDiff <= 20;
 
         const card = document.createElement('a');
-        card.href = externalUrl;
+        card.href = dingeoUrl;
         card.target = '_blank';
         card.rel = 'noopener noreferrer';
         card.className = `group block rounded-xl border ${
@@ -1355,23 +1351,10 @@
               </span>
             </div>
             <div class="flex items-center gap-1.5 text-[11px] font-semibold">
-              <span class="text-sky-700 group-hover:underline">Boligsiden ↗</span>
-              <span class="text-slate-300">|</span>
-              <span data-ext-url="${boligaUrl}" class="text-slate-600 hover:text-slate-900 hover:underline">Boliga ↗</span>
-              <span class="text-slate-300">|</span>
-              <span data-ext-url="${dingeoUrl}" class="text-emerald-700 hover:text-emerald-900 hover:underline">DinGeo ↗</span>
+              <span class="text-emerald-700 group-hover:text-emerald-900 group-hover:underline">DinGeo ↗</span>
             </div>
           </div>
         `;
-
-        card.addEventListener('click', (e) => {
-          const extSpan = e.target.closest('[data-ext-url]');
-          if (extSpan) {
-            e.preventDefault();
-            e.stopPropagation();
-            window.open(extSpan.getAttribute('data-ext-url'), '_blank', 'noopener,noreferrer');
-          }
-        });
 
         grid.appendChild(card);
       });
@@ -1386,12 +1369,12 @@
 
       const subtitleEl = document.getElementById('nearbySubtitle');
       if (subtitleEl) {
-        subtitleEl.innerHTML = `Boliger til salg eller solgt det seneste år inden for 200–300 m fra <span class="font-semibold text-slate-700">${addr}</span> – klik på en bolig for at åbne ekstern side`;
+        subtitleEl.innerHTML = `Boliger til salg eller solgt det seneste år inden for 200–300 m fra <span class="font-semibold text-slate-700">${addr}</span> – klik på en bolig for at åbne DinGeo`;
       }
 
       const linkAll = document.getElementById('linkNearbyBoligsidenAll');
       if (linkAll) {
-        linkAll.href = buildExternalPropertyListingUrl(addr);
+        linkAll.href = buildExternalDingeoUrl(addr);
       }
 
       const grid = document.getElementById('nearbyPropertiesGrid');
