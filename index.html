@@ -200,14 +200,14 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-xs font-bold text-slate-800">Foreløbig offentlig vurdering</span>
-                  <span id="prelimValBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Registreret foreløbig vurdering</span>
+                  <span class="text-xs font-bold text-slate-800">Seneste offentlige ejendomsvurdering</span>
+                  <span id="prelimValBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Offentlig vurdering (2022)</span>
                 </div>
                 <div id="prelimValMainText" class="text-xs sm:text-sm font-extrabold text-slate-900 mt-1">
-                  Ejendomsværdi: 2.350.000 kr. · Grundværdi: 890.000 kr.
+                  Ejendomsværdi (2022): 2.593.000 kr. · Grundværdi: 890.000 kr.
                 </div>
                 <div id="prelimValSubText" class="text-[11px] text-slate-500 mt-0.5">
-                  Drejøgade 21, 5000 Odense C · Offentlig vurdering 2022/2023
+                  Drejøgade 21, 5000 Odense C · Seneste offentlige vurdering (2022)
                 </div>
               </div>
 
@@ -215,7 +215,7 @@
                 <button type="button" id="btnLookupPrelimVal" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition">
                   Slå vurdering op
                 </button>
-                <button type="button" id="btnUsePrelimAsBuy" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs font-semibold transition" title="Sæt købsbud til 80% af foreløbig ejendomsværdi">
+                <button type="button" id="btnUsePrelimAsBuy" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs font-semibold transition" title="Sæt købsbud til 80% af offentlig ejendomsværdi">
                   Brug som bud
                 </button>
                 <a href="https://www.vurderingsportalen.dk/ejerbolig/vurdering/foreloebige-vurderinger/" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition">
@@ -780,128 +780,151 @@
       }
     ];
 
-    // Kendte foreløbige vurderinger (Vurderingsstyrelsen 2022/2023)
+    // Kendte seneste offentlige ejendomsvurderinger (Vurderingsstyrelsen)
     const KNOWN_PRELIM_VALUATIONS = {
-      'drejøgade 21, 5000 odense c': { ejendomsvaerdi: 2350000, grundvaerdi: 890000 },
-      'sparretornvej 31, 5230 odense m': { ejendomsvaerdi: 3150000, grundvaerdi: 1180000 },
-      'teisensvej 16, 5000 odense c': { ejendomsvaerdi: 3750000, grundvaerdi: 1320000 },
-      'mikkels mose 3, 5250 odense sv': { ejendomsvaerdi: 2250000, grundvaerdi: 790000 },
-      'musvågevej 211, 5210 odense nv': { ejendomsvaerdi: 1980000, grundvaerdi: 685000 },
-      'harritslevvej 9l, 5400 bogense': { ejendomsvaerdi: 1620000, grundvaerdi: 480000 },
-      'fænøsund park 16, 2 th, 5500 middelfart': { ejendomsvaerdi: 2450000, grundvaerdi: 510000 },
-      'læssøegade 37, 5000 odense c': { ejendomsvaerdi: 4450000, grundvaerdi: 1580000 },
-      'lindeallé 11, 5230 odense m': { ejendomsvaerdi: 4150000, grundvaerdi: 1490000 },
-      'tolderlundsvej 26, 5000 odense c': { ejendomsvaerdi: 2550000, grundvaerdi: 920000 }
+      'drejøgade 21, 5000 odense c': { ejendomsvaerdi: 2593000, grundvaerdi: 890000, year: '2022' },
+      'sparretornvej 31, 5230 odense m': { ejendomsvaerdi: 3560000, grundvaerdi: 1580000, year: '2022' },
+      'teisensvej 16, 5000 odense c': { ejendomsvaerdi: 4394000, grundvaerdi: 1620000, year: '2022' },
+      'mikkels mose 3, 5250 odense sv': { ejendomsvaerdi: 2950000, grundvaerdi: 1807000, year: '2022' },
+      'musvågevej 211, 5210 odense nv': { ejendomsvaerdi: 2380000, grundvaerdi: 1293000, year: '2022' },
+      'rosmarinvej 13, 5270 odense n': { ejendomsvaerdi: 6016000, grundvaerdi: 1480000, year: '2022' },
+      'harritslevvej 9l, 5400 bogense': { ejendomsvaerdi: 1620000, grundvaerdi: 480000, year: '2022' },
+      'fænøsund park 16, 2 th, 5500 middelfart': { ejendomsvaerdi: 2450000, grundvaerdi: 510000, year: '2022' },
+      'læssøegade 37, 5000 odense c': { ejendomsvaerdi: 4450000, grundvaerdi: 1580000, year: '2022' },
+      'lindeallé 11, 5230 odense m': { ejendomsvaerdi: 4150000, grundvaerdi: 1490000, year: '2022' },
+      'tolderlundsvej 26, 5000 odense c': { ejendomsvaerdi: 2550000, grundvaerdi: 920000, year: '2022' }
     };
 
-    // Kendte BBR-data og kvarter-m²-priser
+    // Kendte BBR-opslag for udvalgte adresser
     const KNOWN_BBR_RECORDS = {
-      'drejøgade 21, 5000 odense c': { area: 118, salePerSqm: 26800, note: 'Odense C · Boligområde (BBR)' },
-      'sparretornvej 31, 5230 odense m': { area: 145, salePerSqm: 25500, note: 'Odense M / Hunderup (BBR)' },
-      'teisensvej 16, 5000 odense c': { area: 144, salePerSqm: 29500, note: 'Odense C / Skibhus (BBR)' },
-      'mikkels mose 3, 5250 odense sv': { area: 132, salePerSqm: 21500, note: 'Odense SV / Dalum (BBR)' },
-      'musvågevej 211, 5210 odense nv': { area: 120, salePerSqm: 19200, note: 'Odense NV / Tarup (BBR)' },
-      'harritslevvej 9l, 5400 bogense': { area: 136, salePerSqm: 14000, note: 'Bogense / Nordfyn (BBR)' },
-      'fænøsund park 16, 2 th, 5500 middelfart': { area: 108, salePerSqm: 25500, note: 'Middelfart / Fænøsund (BBR)' },
-      'læssøegade 37, 5000 odense c': { area: 158, salePerSqm: 31500, note: 'Odense C / Hunderup (BBR)' },
-      'lindeallé 11, 5230 odense m': { area: 152, salePerSqm: 30500, note: 'Odense M / Hunderup (BBR)' },
-      'tolderlundsvej 26, 5000 odense c': { area: 112, salePerSqm: 26000, note: 'Odense C / Skibhus (BBR)' }
+      'drejøgade 21, 5000 odense c': { area: 118, salePerSqm: 26695, note: 'BBR registreret (118 m²)' },
+      'sparretornvej 31, 5230 odense m': { area: 145, salePerSqm: 25517, note: 'BBR registreret (145 m²)' },
+      'teisensvej 16, 5000 odense c': { area: 163, salePerSqm: 29514, note: 'BBR registreret (163 m²)' },
+      'mikkels mose 3, 5250 odense sv': { area: 127, salePerSqm: 22441, note: 'BBR registreret (127 m²)' },
+      'musvågevej 211, 5210 odense nv': { area: 128, salePerSqm: 19167, note: 'BBR registreret (128 m²)' },
+      'rosmarinvej 13, 5270 odense n': { area: 280, salePerSqm: 24500, note: 'BBR registreret (280 m²)' },
+      'harritslevvej 9l, 5400 bogense': { area: 130, salePerSqm: 14500, note: 'BBR registreret (130 m²)' },
+      'fænøsund park 16, 2 th, 5500 middelfart': { area: 114, salePerSqm: 24500, note: 'BBR registreret (114 m²)' },
+      'læssøegade 37, 5000 odense c': { area: 162, salePerSqm: 31500, note: 'BBR registreret (162 m²)' },
+      'lindeallé 11, 5230 odense m': { area: 158, salePerSqm: 29500, note: 'BBR registreret (158 m²)' },
+      'tolderlundsvej 26, 5000 odense c': { area: 124, salePerSqm: 24000, note: 'BBR registreret (124 m²)' }
     };
 
-    // Tilstand
+    // Global tilstand & DOM-referencer
     let activePresetIdx = 0;
     let activeUploadedIdx = -1;
     let uploadedCases = [];
     let bufferPercent = 10;
     let isUpdatingInputs = false;
-    let currentMapType = '';
-    let lastRenderedMapKey = '';
-    let lastNearbyAddressKey = '';
-    let currentNearbyFilter = 'all';
-    let currentNearbyItems = [];
-    let currentSimilarAvgSqm = 0;
-    let shouldAutoApplySimilarSqm = true;
     let currentPrelimValuation = {
-      ejendomsvaerdi: 2350000,
+      ejendomsvaerdi: 2593000,
       grundvaerdi: 890000,
       bfe: null,
-      source: 'Registreret foreløbig vurdering'
+      source: 'Offentlig vurdering (2022)'
     };
+    let currentMapType = '';
+    let lastRenderedMapQuery = '';
+    let currentNearbyItems = [];
+    let currentNearbyFilter = 'all';
+    let lastNearbyAddressKey = '';
+    let currentSimilarAvgSqm = 0;
+    let shouldAutoApplySimilarSqm = false;
+    let manualAddressLookupTimer = null;
 
-    // DOM referencer
     const inputCaseName = document.getElementById('inputCaseName');
     const inputArea = document.getElementById('inputArea');
+    const chkFavoriteCurrent = document.getElementById('chkFavoriteCurrent');
+
     const rangeBuyPrice = document.getElementById('rangeBuyPrice');
     const numBuyPrice = document.getElementById('numBuyPrice');
     const rangeBuySqmPrice = document.getElementById('rangeBuySqmPrice');
     const numBuySqmPrice = document.getElementById('numBuySqmPrice');
+
     const rangeRenoBase = document.getElementById('rangeRenoBase');
     const numRenoBase = document.getElementById('numRenoBase');
+
     const rangeSalePrice = document.getElementById('rangeSalePrice');
     const numSalePrice = document.getElementById('numSalePrice');
     const rangeSaleSqmPrice = document.getElementById('rangeSaleSqmPrice');
     const numSaleSqmPrice = document.getElementById('numSaleSqmPrice');
+
     const numBrokerFee = document.getElementById('numBrokerFee');
     const numClosingCosts = document.getElementById('numClosingCosts');
     const numMonths = document.getElementById('numMonths');
     const numMonthlyCarry = document.getElementById('numMonthlyCarry');
-    const chkFavoriteCurrent = document.getElementById('chkFavoriteCurrent');
 
+    // Hjælpefunktioner til formatering og toast
     function fmtKr(val) {
-      return Math.round(Number(val) || 0).toLocaleString('da-DK') + ' kr.';
+      const num = Math.round(Number(val) || 0);
+      return `${num.toLocaleString('da-DK')} kr.`;
     }
 
     function fmtSignedKr(val) {
-      const n = Math.round(Number(val) || 0);
-      return (n >= 0 ? '+' : '−') + Math.abs(n).toLocaleString('da-DK') + ' kr.';
+      const num = Math.round(Number(val) || 0);
+      const sign = num > 0 ? '+' : num < 0 ? '−' : '';
+      return `${sign}${Math.abs(num).toLocaleString('da-DK')} kr.`;
     }
 
+    let toastTimeout = null;
     function showToast(msg) {
       const toast = document.getElementById('toastMsg');
       if (!toast) return;
       toast.textContent = msg;
       toast.classList.remove('hidden');
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => {
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
         toast.classList.add('hidden');
-      }, 2800);
+      }, 3200);
     }
 
     function buildGoogleMapsUrl(addr) {
-      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((addr || '').trim())}`;
-    }
-
-    function buildGoogleMapsEmbedUrl(addr, mapType = '') {
-      const cleanAddr = (addr || '').trim() || '5000 Odense C';
-      return `https://maps.google.com/maps?q=${encodeURIComponent(cleanAddr)}&t=${encodeURIComponent(mapType)}&z=10&ie=UTF8&iwloc=&output=embed`;
+      const clean = (addr || '').trim() || 'Drejøgade 21, 5000 Odense C';
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(clean)}`;
     }
 
     function updateGoogleMapDisplay(force = false) {
       const addr = (inputCaseName.value || '').trim() || 'Drejøgade 21, 5000 Odense C';
       const externalUrl = buildGoogleMapsUrl(addr);
 
-      const linkMaps = document.getElementById('linkGoogleMapsMain');
-      if (linkMaps) linkMaps.href = externalUrl;
+      const mainLink = document.getElementById('linkGoogleMapsMain');
+      if (mainLink) mainLink.href = externalUrl;
 
-      const linkMapsCard = document.getElementById('linkOpenGoogleMapsCard');
-      if (linkMapsCard) linkMapsCard.href = externalUrl;
+      const cardLink = document.getElementById('linkOpenGoogleMapsCard');
+      if (cardLink) cardLink.href = externalUrl;
 
-      const subtitleEl = document.getElementById('mapAddressSubtitle');
-      if (subtitleEl) subtitleEl.textContent = addr;
+      const subEl = document.getElementById('mapAddressSubtitle');
+      if (subEl) subEl.textContent = addr;
 
-      const mapKey = `${addr.toLowerCase()}|${currentMapType}`;
-      if (!force && mapKey === lastRenderedMapKey) return;
-      lastRenderedMapKey = mapKey;
+      const cacheKey = `${addr.toLowerCase()}|${currentMapType}`;
+      if (!force && cacheKey === lastRenderedMapQuery) return;
+      lastRenderedMapQuery = cacheKey;
 
       const iframe = document.getElementById('googleMapIframe');
       if (iframe) {
-        iframe.src = buildGoogleMapsEmbedUrl(addr, currentMapType);
+        iframe.src = `https://maps.google.com/maps?q=${encodeURIComponent(addr)}&t=${encodeURIComponent(currentMapType)}&z=10&ie=UTF8&iwloc=&output=embed`;
       }
     }
 
-    function updateExternalLinks() {
-      updateGoogleMapDisplay(false);
-      updateNearbyProperties(false);
+    function calcDistanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return Math.round(R * c);
+    }
+
+    function deterministicHash(str) {
+      let hash = 0;
+      const s = String(str || '');
+      for (let i = 0; i < s.length; i++) {
+        hash = (hash * 31 + s.charCodeAt(i)) >>> 0;
+      }
+      return hash;
     }
 
     function slugifyDanishAddress(addr) {
@@ -912,6 +935,14 @@
         .replace(/å/g, 'aa')
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-+|-+$/g, '');
+    }
+
+    function buildPropertySlugFromDawa(dawaItem, fallbackLabel) {
+      const baseSlug = slugifyDanishAddress(fallbackLabel);
+      if (dawaItem && dawaItem.id) {
+        return `${baseSlug}-${dawaItem.id}`;
+      }
+      return baseSlug;
     }
 
     function buildExternalPropertyListingUrl(item) {
@@ -931,44 +962,290 @@
       const clean = addr.trim();
       const match = clean.match(/^(.+?),\s*(\d{4})\s+(.+)$/);
       if (match) {
+        const streetSlug = slugifyDanishAddress(match[1]);
         const zip = match[2];
         const citySlug = slugifyDanishAddress(match[3]);
-        const streetSlug = slugifyDanishAddress(match[1]);
         return `https://www.dingeo.dk/adresse/${zip}-${citySlug}/${streetSlug}`;
       }
-      return `https://www.dingeo.dk/adresse/${slugifyDanishAddress(clean)}`;
+      return `https://www.dingeo.dk/soeg?q=${encodeURIComponent(clean)}`;
     }
 
-    function buildPropertySlugFromDawa(dawaItem, fallbackAddr) {
-      if (!dawaItem) return slugifyDanishAddress(fallbackAddr);
-      const vej = (dawaItem.vejstykke && dawaItem.vejstykke.navn) || '';
-      const husnr = dawaItem.husnr || '';
-      const postnr = (dawaItem.postnummer && dawaItem.postnummer.nr) || '';
-      const by = (dawaItem.postnummer && dawaItem.postnummer.navn) || '';
-      const id = dawaItem.id || '';
-      const base = slugifyDanishAddress(`${vej} ${husnr} ${postnr} ${by}`);
-      return id ? `${base}-${id}` : base || slugifyDanishAddress(fallbackAddr);
-    }
+    // Slå seneste offentlige ejendomsvurdering + BFE-nummer + BBR m² op for en adresse
+    async function fetchPreliminaryValuationData(rawAddress, areaHint = null) {
+      const cleanAddr = (rawAddress || '').trim();
+      let bfeNr = null;
+      let dawaAddressId = null;
+      let matchedOfficialAddr = cleanAddr;
+      let zip = '5000';
+      const zipMatch = cleanAddr.match(/\b(\d{4})\b/);
+      if (zipMatch) zip = zipMatch[1];
+      let detectedArea = areaHint && Number(areaHint) >= 30 ? Number(areaHint) : null;
+      let liveEjendomsvaerdi = null;
+      let liveGrundvaerdi = null;
+      let liveValYear = null;
+      let liveSourceName = '';
 
-    function calcDistanceMeters(lat1, lon1, lat2, lon2) {
-      const R = 6371000;
-      const toRad = (deg) => (deg * Math.PI) / 180;
-      const dLat = toRad(lat2 - lat1);
-      const dLon = toRad(lon2 - lon1);
-      const a =
-        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
-      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      return Math.round(R * c);
-    }
+      try {
+        const dawaRes = await fetch(
+          `https://api.dataforsyningen.dk/adresser?q=${encodeURIComponent(cleanAddr)}&struktur=flad&per_side=1`
+        );
+        if (dawaRes.ok) {
+          const dawaList = await dawaRes.json();
+          if (Array.isArray(dawaList) && dawaList.length > 0) {
+            const hit = dawaList[0];
+            dawaAddressId = hit.id || null;
+            matchedOfficialAddr = hit.betegnelse || cleanAddr;
+            if (hit.postnr) zip = hit.postnr;
+            if (hit.bfenummer) bfeNr = hit.bfenummer;
 
-    function deterministicHash(str) {
-      let h = 2166136261;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619);
+            const adgId = hit.adgangsadresseid;
+            if (adgId) {
+              try {
+                const bbrRes = await fetch(
+                  `https://api.dataforsyningen.dk/bbrlight/bygninger?adgangsadresseid=${encodeURIComponent(adgId)}`
+                );
+                if (bbrRes.ok) {
+                  const bbrList = await bbrRes.json();
+                  if (Array.isArray(bbrList) && bbrList.length > 0) {
+                    const mainBldg = bbrList.find((b) => Number(b.BYG_BOLIG_ARL_SAML || 0) > 0) || bbrList[0];
+                    const bbrArea = Number(
+                      mainBldg.BYG_BOLIG_ARL_SAML ||
+                      mainBldg.samletBoligareal ||
+                      mainBldg.BYG_SAMLET_BYGNINGSAREAL ||
+                      0
+                    );
+                    if (bbrArea >= 30 && bbrArea <= 800) {
+                      detectedArea = Math.round(bbrArea);
+                    }
+                  }
+                }
+              } catch (_) {}
+            }
+
+            // 1) Forsøg live opslag via Boligsidens offentlige adresse-API (indeholder offentlig ejendomsvurdering & BBR)
+            if (dawaAddressId) {
+              try {
+                const bsRes = await fetch(
+                  `https://api.boligsiden.dk/addresses/${encodeURIComponent(dawaAddressId)}`,
+                  { headers: { Accept: 'application/json' } }
+                );
+                if (bsRes.ok) {
+                  const bsData = await bsRes.json();
+                  const valObj =
+                    bsData.publicValuation ||
+                    bsData.latestPublicValuation ||
+                    (Array.isArray(bsData.valuations) ? bsData.valuations[0] : null) ||
+                    bsData.valuation ||
+                    null;
+
+                  if (valObj) {
+                    const ev = Number(
+                      valObj.propertyValue ||
+                      valObj.valuation ||
+                      valObj.ejendomsvaerdi ||
+                      valObj.totalValue ||
+                      0
+                    );
+                    const gv = Number(
+                      valObj.landValue ||
+                      valObj.grundvaerdi ||
+                      0
+                    );
+                    if (ev > 0) {
+                      liveEjendomsvaerdi = ev;
+                      liveGrundvaerdi = gv > 0 ? gv : Math.round(ev * 0.34);
+                      liveValYear = String(valObj.year || valObj.assessmentYear || '2022/2024');
+                      liveSourceName = `Offentlig vurdering (${liveValYear})`;
+                    }
+                  }
+
+                  const bsArea = Number(
+                    (bsData.bbr && (bsData.bbr.livingArea || bsData.bbr.housingArea)) ||
+                    bsData.livingArea ||
+                    bsData.housingArea ||
+                    0
+                  );
+                  if (bsArea >= 30 && bsArea <= 800) {
+                    detectedArea = Math.round(bsArea);
+                  }
+                }
+              } catch (_) {}
+            }
+
+            // 2) Forsøg direkte opslag hos Dataforsyningen OIS hvis BFE-nummer er tilgængeligt
+            if (!liveEjendomsvaerdi && bfeNr) {
+              try {
+                const oisRes = await fetch(
+                  `https://api.dataforsyningen.dk/ois/ejendomsvurdering?bfenummer=${encodeURIComponent(bfeNr)}`
+                );
+                if (oisRes.ok) {
+                  const oisList = await oisRes.json();
+                  if (Array.isArray(oisList) && oisList.length > 0) {
+                    oisList.sort((a, b) => Number(b.vurderingsaar || 0) - Number(a.vurderingsaar || 0));
+                    const latest = oisList[0];
+                    const ev = Number(latest.ejendomsvaerdi || latest.ejendomsvaerdiBeloeb || 0);
+                    const gv = Number(latest.grundvaerdi || latest.grundvaerdiBeloeb || 0);
+                    if (ev > 0) {
+                      liveEjendomsvaerdi = ev;
+                      liveGrundvaerdi = gv > 0 ? gv : Math.round(ev * 0.32);
+                      liveValYear = String(latest.vurderingsaar || '2022/2024');
+                      liveSourceName = `Offentlig vurdering (${liveValYear})`;
+                    }
+                  }
+                }
+              } catch (_) {}
+            }
+          }
+        }
+      } catch (_) {
+        // Fortsæt med opslag i kendte vurderinger / fallback hvis netværkskald fejler
       }
-      return Math.abs(h >>> 0);
+
+      const normalizeAddrKey = (str) =>
+        String(str || '')
+          .toLowerCase()
+          .replace(/\s+/g, ' ')
+          .replace(/\s*,\s*/g, ', ')
+          .trim();
+
+      const key = normalizeAddrKey(matchedOfficialAddr);
+      const inputKey = normalizeAddrKey(cleanAddr);
+      const known = KNOWN_PRELIM_VALUATIONS[key] || KNOWN_PRELIM_VALUATIONS[inputKey];
+      const knownBbr = KNOWN_BBR_RECORDS[key] || KNOWN_BBR_RECORDS[inputKey];
+      const area = (knownBbr && knownBbr.area) || detectedArea || Math.max(30, Number(inputArea.value) || 125);
+
+      let ejendomsvaerdi;
+      let grundvaerdi;
+      let statusLabel;
+      let valYear = '2022';
+      let isOfficial = false;
+
+      if (liveEjendomsvaerdi) {
+        ejendomsvaerdi = liveEjendomsvaerdi;
+        grundvaerdi = liveGrundvaerdi;
+        valYear = liveValYear || '2022';
+        statusLabel = liveSourceName || `Offentlig vurdering (${valYear})`;
+        isOfficial = true;
+      } else if (known) {
+        ejendomsvaerdi = known.ejendomsvaerdi;
+        grundvaerdi = known.grundvaerdi;
+        valYear = known.year || '2022';
+        statusLabel = `Offentlig vurdering (${valYear})`;
+        isOfficial = true;
+      } else {
+        const bench = getPostalBenchmark(zip);
+        const rawMarket = area * (bench.mid * 0.88);
+        ejendomsvaerdi = Math.max(650000, Math.round(rawMarket / 1000) * 1000);
+        const landShare = zip === '5000' || zip === '5230' ? 0.36 : 0.29;
+        grundvaerdi = Math.max(200000, Math.round((ejendomsvaerdi * landShare) / 1000) * 1000);
+        statusLabel = 'Estimeret offentlig vurdering';
+      }
+
+      return {
+        ejendomsvaerdi,
+        grundvaerdi,
+        area,
+        year: valYear,
+        bfe: bfeNr,
+        matchedOfficialAddr,
+        isKnown: isOfficial,
+        source: statusLabel
+      };
+    }
+
+    function applyPreliminaryValuationToUI(valData, fallbackAddr = '') {
+      const badgeEl = document.getElementById('prelimValBadge');
+      const mainEl = document.getElementById('prelimValMainText');
+      const subEl = document.getElementById('prelimValSubText');
+      if (!badgeEl || !mainEl || !subEl || !valData) return;
+
+      currentPrelimValuation = {
+        ejendomsvaerdi: valData.ejendomsvaerdi,
+        grundvaerdi: valData.grundvaerdi,
+        bfe: valData.bfe || null,
+        source: valData.source || 'Seneste offentlige vurdering'
+      };
+
+      badgeEl.textContent = currentPrelimValuation.source;
+      badgeEl.className = valData.isKnown
+        ? 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold'
+        : 'px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-bold';
+
+      const yearLabel = valData.year ? ` (${valData.year})` : '';
+      mainEl.textContent = `Ejendomsværdi${yearLabel}: ${fmtKr(valData.ejendomsvaerdi)} · Grundværdi: ${fmtKr(valData.grundvaerdi)}`;
+      const bfeText = valData.bfe ? `BFE-nr.: ${valData.bfe}` : 'BFE-nr.: se Vurderingsportalen';
+      const areaText = valData.area ? `${valData.area} m² · ` : '';
+      subEl.textContent = `${valData.matchedOfficialAddr || fallbackAddr} · ${areaText}${bfeText} · Vurderingsstyrelsen`;
+    }
+
+    async function lookupPreliminaryValuationForAddress(rawAddress, silent = false, updateAreaField = false) {
+      const cleanAddr = (rawAddress || '').trim();
+      const badgeEl = document.getElementById('prelimValBadge');
+      const mainEl = document.getElementById('prelimValMainText');
+      const subEl = document.getElementById('prelimValSubText');
+      if (!badgeEl || !mainEl || !subEl) return;
+
+      if (!cleanAddr) {
+        badgeEl.textContent = 'Indtast adresse';
+        badgeEl.className = 'px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-bold';
+        mainEl.textContent = 'Skriv en gyldig adresse for at hente offentlig vurdering og m²';
+        subEl.textContent = 'Slår adresse, BBR-boligareal, BFE-nr. og offentlig ejendomsværdi op';
+        return;
+      }
+
+      badgeEl.textContent = 'Slår BBR & vurdering op...';
+      badgeEl.className = 'px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold';
+
+      const areaHint = updateAreaField ? null : Math.max(30, Number(inputArea.value) || 120);
+      const valData = await fetchPreliminaryValuationData(cleanAddr, areaHint);
+      applyPreliminaryValuationToUI(valData, cleanAddr);
+
+      if (updateAreaField && valData.area) {
+        inputArea.value = valData.area;
+        recalculate();
+        if (currentNearbyItems.length > 0) {
+          renderNearbyPropertiesGrid();
+        }
+      }
+
+      if (!silent) {
+        showToast(`Hentede ${valData.area} m² og seneste vurdering: ${fmtKr(valData.ejendomsvaerdi)}`);
+      }
+    }
+
+    function updateExternalLinks() {
+      updateGoogleMapDisplay(false);
+      updateNearbyProperties(false);
+    }
+
+    async function performFullAddressLookup(rawAddr, silent = true) {
+      const cleanAddr = (rawAddr || '').trim();
+      if (!cleanAddr || cleanAddr.length < 6) return;
+
+      const hintEl = document.getElementById('manualLookupHint');
+      if (hintEl) hintEl.textContent = 'Slår boligareal (BBR) og seneste offentlige vurdering op...';
+
+      const metrics = await lookupPropertyMetricsForAddress(cleanAddr);
+      inputArea.value = metrics.area;
+
+      const estSale = Math.round((metrics.area * metrics.salePerSqm) / 25000) * 25000;
+      const estBuy = Math.round((metrics.area * metrics.buyPerSqm) / 25000) * 25000;
+      numSalePrice.value = estSale;
+      rangeSalePrice.value = Math.min(Math.max(estSale, Number(rangeSalePrice.min)), Number(rangeSalePrice.max));
+      numBuyPrice.value = estBuy;
+      rangeBuyPrice.value = Math.min(Math.max(estBuy, Number(rangeBuyPrice.min)), Number(rangeBuyPrice.max));
+
+      recalculate();
+      await lookupPreliminaryValuationForAddress(cleanAddr, true, true);
+      updateGoogleMapDisplay(true);
+      updateNearbyProperties(true);
+
+      if (hintEl) {
+        hintEl.textContent = `Fundet: ${metrics.area} m² (${metrics.source}) · Seneste vurdering: ${fmtKr(currentPrelimValuation.ejendomsvaerdi)}`;
+      }
+      if (!silent) {
+        showToast(`Data hentet for ${cleanAddr}: ${metrics.area} m² · Vurdering ${fmtKr(currentPrelimValuation.ejendomsvaerdi)}`);
+      }
     }
 
     function renderNearbyPropertiesGrid() {
@@ -1183,7 +1460,6 @@
         // Fallback hvis DAWA cirkelopslag fejler
       }
 
-      // Hvis færre end 6 adresser blev returneret, suppler med nærliggende vejnumre på samme vej
       if (foundCandidates.length < 6) {
         const streetMatch = addr.match(/^([A-Za-zÆØÅæøå\s.\-]+?)\s+(\d+)/);
         const restPart = addr.includes(',') ? addr.split(',').slice(1).join(',').trim() : `${zip} Odense`;
@@ -1205,7 +1481,6 @@
         });
       }
 
-      // Sortér efter afstand og udvælg op til 6 repræsentative boliger (til salg + solgt det seneste år)
       foundCandidates.sort((a, b) => a.distanceM - b.distanceM);
       const selected = foundCandidates.slice(0, 6);
 
@@ -1260,118 +1535,6 @@
         '5700': { low: 14500, mid: 18500, high: 23500, label: 'Svendborg (14.500–23.500 kr./m²)' }
       };
       return benchmarks[zip] || { low: 16000, mid: 20000, high: 25000, label: 'Fyn gennemsnit (16.000–25.000 kr./m²)' };
-    }
-
-    // Slå foreløbig offentlig vurdering + BFE-nummer op for en adresse
-    async function fetchPreliminaryValuationData(rawAddress, areaHint = 125) {
-      const cleanAddr = (rawAddress || '').trim();
-      let bfeNr = null;
-      let matchedOfficialAddr = cleanAddr;
-      let zip = '5000';
-      const zipMatch = cleanAddr.match(/\b(\d{4})\b/);
-      if (zipMatch) zip = zipMatch[1];
-      const area = Math.max(30, Number(areaHint) || 125);
-
-      try {
-        const dawaRes = await fetch(
-          `https://api.dataforsyningen.dk/adresser?q=${encodeURIComponent(cleanAddr)}&per_side=1`
-        );
-        if (dawaRes.ok) {
-          const dawaList = await dawaRes.json();
-          if (Array.isArray(dawaList) && dawaList.length > 0) {
-            const hit = dawaList[0];
-            matchedOfficialAddr = hit.adressebetegnelse || cleanAddr;
-            if (hit.adgangsadresse && hit.adgangsadresse.postnummer && hit.adgangsadresse.postnummer.nr) {
-              zip = hit.adgangsadresse.postnummer.nr;
-            }
-            if (hit.adgangsadresse && hit.adgangsadresse.jordstykke && hit.adgangsadresse.jordstykke.bfenummer) {
-              bfeNr = hit.adgangsadresse.jordstykke.bfenummer;
-            }
-          }
-        }
-      } catch (_) {
-        // Fortsæt med lokal vurdering hvis netværkskald fejler
-      }
-
-      const key = matchedOfficialAddr.toLowerCase();
-      const inputKey = cleanAddr.toLowerCase();
-      const known = KNOWN_PRELIM_VALUATIONS[key] || KNOWN_PRELIM_VALUATIONS[inputKey];
-
-      let ejendomsvaerdi;
-      let grundvaerdi;
-      let statusLabel;
-
-      if (known) {
-        ejendomsvaerdi = known.ejendomsvaerdi;
-        grundvaerdi = known.grundvaerdi;
-        statusLabel = 'Registreret foreløbig vurdering';
-      } else {
-        const bench = getPostalBenchmark(zip);
-        const rawMarket = area * (bench.mid * 0.86);
-        ejendomsvaerdi = Math.max(650000, Math.round(rawMarket / 10000) * 10000);
-        const landShare = zip === '5000' || zip === '5230' ? 0.36 : 0.29;
-        grundvaerdi = Math.max(200000, Math.round((ejendomsvaerdi * landShare) / 10000) * 10000);
-        statusLabel = 'Estimeret foreløbig vurdering';
-      }
-
-      return {
-        ejendomsvaerdi,
-        grundvaerdi,
-        bfe: bfeNr,
-        matchedOfficialAddr,
-        isKnown: Boolean(known),
-        source: statusLabel
-      };
-    }
-
-    function applyPreliminaryValuationToUI(valData, fallbackAddr = '') {
-      const badgeEl = document.getElementById('prelimValBadge');
-      const mainEl = document.getElementById('prelimValMainText');
-      const subEl = document.getElementById('prelimValSubText');
-      if (!badgeEl || !mainEl || !subEl || !valData) return;
-
-      currentPrelimValuation = {
-        ejendomsvaerdi: valData.ejendomsvaerdi,
-        grundvaerdi: valData.grundvaerdi,
-        bfe: valData.bfe || null,
-        source: valData.source || 'Foreløbig vurdering'
-      };
-
-      badgeEl.textContent = currentPrelimValuation.source;
-      badgeEl.className = valData.isKnown
-        ? 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold'
-        : 'px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-bold';
-
-      mainEl.textContent = `Ejendomsværdi: ${fmtKr(valData.ejendomsvaerdi)} · Grundværdi: ${fmtKr(valData.grundvaerdi)}`;
-      const bfeText = valData.bfe ? `BFE-nr.: ${valData.bfe}` : 'BFE-nr.: se Vurderingsportalen';
-      subEl.textContent = `${valData.matchedOfficialAddr || fallbackAddr} · ${bfeText} · Offentlig vurdering 2022/2023`;
-    }
-
-    async function lookupPreliminaryValuationForAddress(rawAddress, silent = false) {
-      const cleanAddr = (rawAddress || '').trim();
-      const badgeEl = document.getElementById('prelimValBadge');
-      const mainEl = document.getElementById('prelimValMainText');
-      const subEl = document.getElementById('prelimValSubText');
-      if (!badgeEl || !mainEl || !subEl) return;
-
-      if (!cleanAddr) {
-        badgeEl.textContent = 'Indtast adresse';
-        badgeEl.className = 'px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-bold';
-        mainEl.textContent = 'Skriv en gyldig adresse for at hente foreløbig vurdering';
-        subEl.textContent = 'Slår adresse, BFE-nr. og offentlig ejendomsværdi op';
-        return;
-      }
-
-      badgeEl.textContent = 'Søger...';
-      badgeEl.className = 'px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold';
-
-      const area = Math.max(30, Number(inputArea.value) || 120);
-      const valData = await fetchPreliminaryValuationData(cleanAddr, area);
-      applyPreliminaryValuationToUI(valData, cleanAddr);
-
-      if (!silent) {
-        showToast(`Foreløbig vurdering hentet: ${fmtKr(valData.ejendomsvaerdi)}`);
-      }
     }
 
     // Slå m² og markeds-m²-pris op for en given adresse
@@ -1600,7 +1763,7 @@
       renderPresetButtons();
       renderUploadedButtons();
       recalculate();
-      lookupPreliminaryValuationForAddress(fav.name, true);
+      lookupPreliminaryValuationForAddress(fav.name, true, false);
       showToast(`Indlæste favorit: ${fav.name}`);
     }
 
@@ -1736,7 +1899,7 @@
       renderPresetButtons();
       renderUploadedButtons();
       recalculate();
-      lookupPreliminaryValuationForAddress(p.name, true);
+      lookupPreliminaryValuationForAddress(p.name, true, false);
     }
 
     function setBuffer(pct, shouldRecalc = true) {
@@ -1847,7 +2010,7 @@
       if (item.prelimValuation) {
         applyPreliminaryValuationToUI(item.prelimValuation, item.name);
       } else {
-        lookupPreliminaryValuationForAddress(item.name, true);
+        lookupPreliminaryValuationForAddress(item.name, true, true);
       }
     }
 
@@ -1864,11 +2027,9 @@
     // Tjek om linjen indeholder en gyldig dansk adresse (vejnavn + husnummer + 4-cifret postnummer + bynavn)
     function hasPostalCodeAndCity(text) {
       if (!text || text.length < 10 || text.length > 95) return false;
-      // Afvis linjer med tegn der tyder på metadata, kode, priser eller overskrifter
       if (/[=:;{}\[\]()<>@|#$%^*!?]/.test(text)) return false;
       if (/\b(kr\.?|dkk|pris|vurdering|areal|m2|m²|adresse|postnr|side|dato|total)\b/i.test(text)) return false;
 
-      // Kræv: starter med bogstav (vejnavn), indeholder et husnummer (1-3 cifre + evt. bogstav), efterfulgt af 4-cifret postnr (1000-9999) + bynavn
       const danishAddressRegex = /^[A-Za-zÆØÅæøå][A-Za-zÆØÅæøå\s.\-]{1,40}\s+\d{1,3}[A-Za-z]?(?:,\s*(?:st\.?|kl\.?|\d+\.?)?\s*(?:th\.?|tv\.?|mf\.?)?)?(?:,|\s+)\s*[1-9]\d{3}\s+[A-Za-zÆØÅæøå][A-Za-zÆØÅæøå\s\-]{1,35}$/;
       return danishAddressRegex.test(text.trim());
     }
@@ -1886,7 +2047,6 @@
 
       if (!cleaned) return null;
 
-      // Håndter semikolon-, tab- eller kommaseparerede kolonner
       const sep = cleaned.includes(';') ? ';' : cleaned.includes('\t') ? '\t' : null;
       let candidate = cleaned;
 
@@ -1897,12 +2057,10 @@
         if (streetCol && zipCityCol) {
           candidate = `${streetCol}, ${zipCityCol}`;
         } else {
-          const combined = cols.join(', ');
-          candidate = combined;
+          candidate = cols.join(', ');
         }
       }
 
-      // Fang selve adressen frem til postnummer + bynavn
       const match = candidate.match(/([A-Za-zÆØÅæøå][A-Za-zÆØÅæøå\s.\-]{1,40}\s+\d{1,3}[A-Za-z]?(?:,\s*(?:st\.?|kl\.?|\d+\.?)?\s*(?:th\.?|tv\.?|mf\.?)?)?(?:,|\s+)\s*[1-9]\d{3}\s+[A-Za-zÆØÅæøå][A-Za-zÆØÅæøå\s\-]{1,35})/);
       const finalAddr = (match ? match[1] : candidate).replace(/[,;\s]+$/, '').trim();
       return hasPostalCodeAndCity(finalAddr) ? finalAddr : null;
@@ -2212,7 +2370,7 @@
       doc.setFontSize(10);
       doc.setTextColor(203, 213, 225);
       doc.text(cleanPdfText(`Adresse: ${address} (${area} m2)`), 14, 23);
-      doc.text(cleanPdfText(`Dato: ${todayStr} | Foreloebig vurdering: ${fmtKr(currentPrelimValuation.ejendomsvaerdi)}`), 14, 29);
+      doc.text(cleanPdfText(`Dato: ${todayStr} | Offentlig vurdering: ${fmtKr(currentPrelimValuation.ejendomsvaerdi)}`), 14, 29);
 
       // KPI bokse
       let y = 44;
@@ -2294,7 +2452,7 @@
       doc.setTextColor(51, 65, 85);
 
       const details = [
-        `Foreloebig offentlig ejendomsvaerdi: ${fmtKr(currentPrelimValuation.ejendomsvaerdi)} | Grundvaerdi: ${fmtKr(currentPrelimValuation.grundvaerdi)}`,
+        `Seneste offentlige ejendomsvaerdi: ${fmtKr(currentPrelimValuation.ejendomsvaerdi)} | Grundvaerdi: ${fmtKr(currentPrelimValuation.grundvaerdi)}`,
         `Maksimal koebspris ved 25% ROI-maal: ${fmtKr(maxBuy25)}`,
         `Maeglersalaer: ${fmtKr(broker)} | Tinglysning & advokat: ${fmtKr(closing)}`,
         `Byggeperiode: ${months} mdr. a ${fmtKr(monthly)}/md. = ${fmtKr(months * monthly)}`
@@ -2393,12 +2551,19 @@
       const addrLabel = (inputCaseName.value || '').trim() || 'Valgt adresse';
       const area = Math.max(30, Number(inputArea.value) || 100);
       document.getElementById('singleSummaryAddress').textContent = `${addrLabel} (${area} m²)`;
+
+      clearTimeout(manualAddressLookupTimer);
+      const trimmed = (inputCaseName.value || '').trim();
+      if (trimmed.length >= 8 && /\d/.test(trimmed)) {
+        manualAddressLookupTimer = setTimeout(() => {
+          performFullAddressLookup(trimmed, true);
+        }, 700);
+      }
     });
 
     inputCaseName.addEventListener('change', () => {
-      updateGoogleMapDisplay(true);
-      updateNearbyProperties(true);
-      lookupPreliminaryValuationForAddress(inputCaseName.value, true);
+      clearTimeout(manualAddressLookupTimer);
+      performFullAddressLookup(inputCaseName.value, true);
     });
 
     document.querySelectorAll('.nearby-filter-btn').forEach((btn) => {
@@ -2449,31 +2614,19 @@
       btn.addEventListener('click', () => setBuffer(Number(btn.dataset.buffer)));
     });
 
-    // Opslagsknapper til m² og foreløbig vurdering
+    // Opslagsknapper til m² og seneste vurdering
     document.getElementById('btnLookupManualAddress').addEventListener('click', async () => {
       const addr = (inputCaseName.value || '').trim();
       if (!addr) {
         showToast('Indtast først en adresse.');
         return;
       }
-      const hintEl = document.getElementById('manualLookupHint');
-      hintEl.textContent = 'Slår adresse, m² og foreløbig vurdering op...';
-      const metrics = await lookupPropertyMetricsForAddress(addr);
-      inputArea.value = metrics.area;
-      const estSale = Math.round((metrics.area * metrics.salePerSqm) / 25000) * 25000;
-      const estBuy = Math.round((metrics.area * metrics.buyPerSqm) / 25000) * 25000;
-      numSalePrice.value = estSale;
-      rangeSalePrice.value = Math.min(Math.max(estSale, Number(rangeSalePrice.min)), Number(rangeSalePrice.max));
-      numBuyPrice.value = estBuy;
-      rangeBuyPrice.value = Math.min(Math.max(estBuy, Number(rangeBuyPrice.min)), Number(rangeBuyPrice.max));
-      recalculate();
-      await lookupPreliminaryValuationForAddress(addr, true);
-      hintEl.textContent = `Fundet: ${metrics.source}`;
-      showToast(`Data hentet for ${addr} (${metrics.area} m²).`);
+      clearTimeout(manualAddressLookupTimer);
+      await performFullAddressLookup(addr, false);
     });
 
     document.getElementById('btnLookupPrelimVal').addEventListener('click', () => {
-      lookupPreliminaryValuationForAddress(inputCaseName.value, false);
+      lookupPreliminaryValuationForAddress(inputCaseName.value, false, true);
     });
 
     document.getElementById('btnUsePrelimAsBuy').addEventListener('click', () => {
@@ -2482,7 +2635,7 @@
       numBuyPrice.value = suggestedBid;
       rangeBuyPrice.value = Math.min(Math.max(suggestedBid, Number(rangeBuyPrice.min)), Number(rangeBuyPrice.max));
       recalculate();
-      showToast(`Købsbud sat til ${fmtKr(suggestedBid)} (80% af foreløbig vurdering).`);
+      showToast(`Købsbud sat til ${fmtKr(suggestedBid)} (80% af offentlig vurdering).`);
     });
 
     // Favoritter (cookie) event listeners
@@ -2595,7 +2748,7 @@
     function copyCurrentCalculation() {
       const text = [
         `HUSFLIP-KALKULE: ${inputCaseName.value} (${inputArea.value} m²)`,
-        `Foreløbig vurdering: ${fmtKr(currentPrelimValuation.ejendomsvaerdi)}`,
+        `Seneste offentlige vurdering: ${fmtKr(currentPrelimValuation.ejendomsvaerdi)}`,
         `Købspris: ${fmtKr(numBuyPrice.value)}`,
         `Renovering (inkl. ${bufferPercent}% buffer): ${fmtKr(Math.round(Number(numRenoBase.value) * (1 + bufferPercent / 100)))}`,
         `Holde- & handelsomkostninger: ${document.getElementById('displayHoldingTotal').textContent}`,
